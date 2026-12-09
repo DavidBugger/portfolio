@@ -7,7 +7,16 @@ const schema = z.object({
   email: z.string().email('Please enter a valid email address')
 })
 
-export async function subscribeToNewsletter(prevState: any, formData: FormData | { email: string }) {
+export interface SubscribeState {
+  success: boolean
+  message: string
+}
+
+export async function subscribeToNewsletter(
+  prevState: SubscribeState,
+  formData: FormData | { email: string }
+): Promise<SubscribeState> {
+  void prevState
   try {
     // Handle both FormData and direct object
     const email = formData instanceof FormData 

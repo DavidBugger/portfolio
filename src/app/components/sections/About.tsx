@@ -1,210 +1,169 @@
 "use client";
-import { Code, Palette, Download, Rocket, Users } from "lucide-react";
-import { motion } from "framer-motion";
 
-const skills = [
-  {
-    category: "Frontend",
-    items: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
-    percentage: 95,
-  },
-  {
-    category: "Backend",
-    items: ["Python", "Django", "Flask", "FastAPI", "PHP", "Laravel", "PostgreSQL", "MySQL", "MongoDB"],
-    percentage: 90,
-  },
-  {
-    category: "Mobile",
-    items: ["Flutter", "Dart", "Android", "iOS"],
-    percentage: 88,
-  },
-  {
-    category: "Tools",
-    items: ["Git", "Docker", "AWS", "Figma", "CI/CD"],
-    percentage: 88,
-  },
-];
+import { ArrowUpRight, Download } from "lucide-react";
+import { BRAND, VERIFIED_STATS } from "@/lib/portfolio-data";
+import { FadeReveal, LineReveal, ScrollHighlightText, SectionEyebrow } from "../ui/Reveal";
 
-const features = [
+const ENGINEERING_PRINCIPLES = [
   {
-    icon: Code,
-    title: "Clean Code",
-    description: "Writing maintainable and scalable code following best practices",
+    index: "01",
+    title: "Clean Architecture",
+    detail: "Modular systems engineered for clarity, testability, and long-term maintenance.",
   },
   {
-    icon: Rocket,
-    title: "Fast Delivery",
-    description: "Efficient project management ensuring timely delivery",
+    index: "02",
+    title: "Production Scale",
+    detail: "Indexed queries, Redis caching, and resilient cloud pipelines built for real traffic.",
   },
   {
-    icon: Palette,
-    title: "Creative Design",
-    description: "Crafting beautiful and intuitive user interfaces",
+    index: "03",
+    title: "Product Craft",
+    detail: "Intentional typography, fluid motion, and interfaces clients enjoy using daily.",
   },
   {
-    icon: Users,
-    title: "Client Focus",
-    description: "Prioritizing client needs and exceeding expectations",
+    index: "04",
+    title: "Direct Partnership",
+    detail: "Clear communication and end-to-end ownership from discovery to post-launch support.",
   },
-];
+] as const;
 
 export default function About() {
-  const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5 }
-  };
-
-  const staggerContainer = {
-    animate: {
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
   return (
-    <section id="about" className="py-20 bg-white dark:bg-slate-900 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          variants={fadeInUp}
-          className="text-center mb-16"
-        >
-          <p className="text-orange-500 font-semibold mb-2">About Me</p>
-          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-            Crafting Digital Experiences
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-            A passionate developer dedicated to building exceptional digital products
-            that make a difference
-          </p>
-        </motion.div>
+    <div className="bg-dd-black">
+      <section
+        id="about"
+        data-nav-theme="light"
+        className="relative rounded-t-[2rem] bg-dd-light py-24 text-dd-ink-dark sm:rounded-t-[3rem] sm:py-32 lg:py-40"
+      >
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <FadeReveal>
+            <SectionEyebrow index="02" label="About" theme="light" />
+          </FadeReveal>
 
-        <div className="grid lg:grid-cols-2 gap-12 mb-20">
-          {/* Left Column - Story */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
-            <h3 className="text-3xl font-bold text-slate-900 dark:text-white">
-              My Journey
-            </h3>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              With over 5 years of experience in web and mobile development, I've had
-              the privilege of working with startups, agencies, and enterprises to
-              bring their visions to life. My journey began with a curiosity for how
-              things work on the web, which evolved into a passion for creating
-              seamless digital experiences.
-            </p>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              I specialize in full-stack development, combining modern frontend
-              frameworks with robust backend solutions. My approach focuses on clean
-              code, user-centric design, and scalable architecture that grows with
-              your business.
-            </p>
-            <div className="flex gap-4 pt-4">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="flex-1 bg-orange-50 dark:bg-orange-900/20 rounded-xl p-6 border border-orange-100 dark:border-orange-800"
-              >
-                <p className="text-3xl font-bold text-orange-500">33+</p>
-                <p className="text-slate-600 dark:text-slate-400 mt-1">
-                  Projects Delivered
-                </p>
-              </motion.div>
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="flex-1 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-6 border border-blue-100 dark:border-blue-800"
-              >
-                <p className="text-3xl font-bold text-blue-500">30+</p>
-                <p className="text-slate-600 dark:text-slate-400 mt-1">
-                  Happy Clients
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
+          {/* Pure Asymmetrical 2-Column Editorial Composition (No Redundant Portrait) */}
+          <div className="mt-10 grid grid-cols-1 gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-14">
+            {/* Left Column: Oversized Statement + Studio Engineering Principles */}
+            <div className="flex flex-col justify-between lg:col-span-6">
+              <div>
+                <h2 className="text-[clamp(2.55rem,5.2vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-dd-ink-dark">
+                  <LineReveal>Engineering Ideas.</LineReveal>
+                  <LineReveal delay={0.08}>Building Products.</LineReveal>
+                  <LineReveal delay={0.16}>
+                    Solving{" "}
+                    <span className="font-serif font-normal italic tracking-[-0.015em] text-dd-emerald">
+                      Problems.
+                    </span>
+                  </LineReveal>
+                </h2>
 
-          {/* Right Column - Skills */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="space-y-6"
-          >
-            <h3 className="text-3xl font-bold text-slate-900 dark:text-white">
-              Technical Skills
-            </h3>
-            {skills.map((skill, index) => (
-              <div key={skill.category} className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {skill.category}
+                <FadeReveal delay={0.18} className="mt-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-dd-muted-light">
+                    {BRAND.owner} · {BRAND.name} · {BRAND.location}
                   </p>
-                  <p className="text-orange-500 font-semibold">{skill.percentage}%</p>
-                </div>
-                <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${skill.percentage}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1, delay: 0.2 + (index * 0.1) }}
-                    className="h-full bg-gradient-to-r from-orange-500 to-orange-600 rounded-full"
+                </FadeReveal>
+              </div>
+
+              {/* Clean Architectural 2×2 Engineering Principles Grid */}
+              <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-14">
+                {ENGINEERING_PRINCIPLES.map((principle, idx) => (
+                  <FadeReveal
+                    key={principle.index}
+                    delay={0.06 * idx}
+                    className="rounded-xl border border-black/[0.08] bg-dd-light-elevated p-5 transition-colors duration-300 hover:border-dd-emerald/40"
+                  >
+                    <span className="font-mono text-[11px] tracking-[0.2em] text-dd-emerald">
+                      {principle.index}
+                    </span>
+                    <h3 className="mt-2.5 text-base font-semibold tracking-tight text-dd-ink-dark">
+                      {principle.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-dd-muted-light">
+                      {principle.detail}
+                    </p>
+                  </FadeReveal>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column: Scroll-Highlight Philosophy + Authentic Experience Narrative */}
+            <div className="flex flex-col justify-between lg:col-span-6 lg:border-l lg:border-black/10 lg:pl-12">
+              <div>
+                {/* Signature Scroll-Scrubbed Highlight Thesis */}
+                <div className="border-l-2 border-dd-emerald/45 pl-6">
+                  <ScrollHighlightText
+                    text="Turning complex business requirements into dependable web platforms, mobile apps, and intelligent backend systems engineered for real-world scale."
+                    className="text-xl font-medium leading-[1.45] tracking-[-0.02em] text-dd-ink-dark sm:text-2xl lg:text-[1.75rem]"
                   />
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {skill.items.map((item) => (
-                    <span
-                      key={item}
-                      className="text-xs px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
 
-        {/* Features Grid */}
-        <motion.div
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          variants={staggerContainer}
-          className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          {features.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <motion.div
-                key={feature.title}
-                variants={fadeInUp}
-                whileHover={{ y: -5 }}
-                className="group p-6 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-orange-500 dark:hover:border-orange-500 transition-colors duration-300 hover:shadow-xl"
-              >
-                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                  <Icon className="w-6 h-6 text-white" />
-                </div>
-                <h4 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                  {feature.title}
-                </h4>
-                <p className="text-slate-600 dark:text-slate-400 text-sm">
-                  {feature.description}
-                </p>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </div>
-    </section>
+                {/* Preserved Authentic Background Narrative */}
+                <FadeReveal delay={0.12} className="mt-10 space-y-5">
+                  <p className="text-base leading-[1.8] text-dd-muted-light sm:text-[17px]">
+                    I&apos;m <strong className="font-semibold text-dd-ink-dark">David Akanang</strong>{" "}
+                    — a full-stack software engineer and digital product builder based in Abuja,
+                    Nigeria. With over 5 years of hands-on experience across startups, agencies,
+                    and enterprise teams, I design and ship complete software systems from initial
+                    architecture through production deployment.
+                  </p>
+                  <p className="text-base leading-[1.8] text-dd-muted-light sm:text-[17px]">
+                    My work combines modern frontend craftsmanship in React, Next.js, and
+                    TypeScript with high-concurrency backend engineering in Python (Django,
+                    FastAPI, Flask), PHP/Laravel, PostgreSQL, and Redis—alongside cross-platform
+                    Flutter mobile apps and applied AI integrations. Every product is built for
+                    clean maintainability, measurable performance, and lasting business value.
+                  </p>
+                </FadeReveal>
+              </div>
+
+              <FadeReveal delay={0.2} className="mt-10 flex flex-wrap items-center gap-4 pt-6 border-t border-black/10">
+                <a
+                  href="#contact"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-dd-black px-6 py-3.5 text-sm font-semibold text-dd-light transition-all duration-300 hover:bg-dd-emerald-dark"
+                >
+                  <span>Discuss a Project</span>
+                  <ArrowUpRight className="h-4 w-4 text-dd-mint transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+                <a
+                  href={BRAND.resumePath}
+                  download={BRAND.resumeFilename}
+                  className="group inline-flex items-center gap-2 rounded-full border border-black/15 px-6 py-3.5 text-sm font-semibold text-dd-ink-dark transition-all duration-300 hover:border-dd-emerald hover:bg-black/[0.03]"
+                >
+                  <Download className="h-4 w-4 text-dd-emerald" />
+                  <span>Download Resume</span>
+                </a>
+              </FadeReveal>
+            </div>
+          </div>
+
+          {/* Verified Existing Statistics Row (Hairline Architectural Grid) */}
+          <div className="mt-20 border-t border-black/10 pt-12 lg:mt-24">
+            <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
+              {VERIFIED_STATS.map((stat, idx) => (
+                <FadeReveal
+                  key={stat.label}
+                  delay={0.08 * idx}
+                  className="flex flex-col justify-between border-t border-black/10 pt-8 first:border-t-0 first:pt-0 sm:border-t-0 sm:pt-0 sm:border-l sm:pl-6 sm:first:border-l-0 sm:first:pl-0"
+                >
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-5xl font-semibold tracking-[-0.04em] text-dd-ink-dark sm:text-6xl">
+                      {stat.value}
+                    </span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-dd-emerald">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <div className="mt-4">
+                    <p className="text-base font-semibold text-dd-ink-dark">{stat.label}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-dd-muted-light">
+                      {stat.detail}
+                    </p>
+                  </div>
+                </FadeReveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

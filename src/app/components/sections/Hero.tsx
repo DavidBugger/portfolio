@@ -1,224 +1,282 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowRight, ArrowDown, Download } from "lucide-react";
+import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
+import {
+  BRAND,
+  HERO_WORK_PREVIEW,
+  getDisplayHost,
+  isValidExternalUrl,
+} from "@/lib/portfolio-data";
+import { STUDIO_EASE } from "@/lib/motion";
+import { FadeReveal, LineReveal } from "../ui/Reveal";
+import { DevDaveMark } from "../ui/DevDaveLogo";
 
 export default function Hero() {
-  const [mounted, setMounted] = useState(false);
-  const roles = ["Freelancer", "Problem Solver"];
-  const [currentRole, setCurrentRole] = useState(0);
-
-  useEffect(() => {
-    setMounted(true);
-    const interval = setInterval(() => {
-      setCurrentRole((prev) => (prev + 1) % roles.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  if (!mounted) return null;
-
-  const handleDownloadResume = () => {
-    // Create a link element
-    const link = document.createElement("a");
-    link.href = "/Akanang_David_Ignatius_master_resume.pdf";
-    link.download = "Akanang_David_Ignatius_master_resume.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5 }
-  };
-
-  const staggerContainer = {
-    animate: {
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
+  const [portraitColorActive, setPortraitColorActive] = useState(false);
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-800">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.3, 0.2] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -right-1/4 top-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-orange-500 rounded-full opacity-20 blur-3xl"
+    <section
+      id="hero"
+      data-nav-theme="light"
+      className="relative overflow-hidden bg-dd-light pt-24 pb-20 text-dd-ink-dark sm:pt-28 sm:pb-24 lg:pt-28 lg:pb-28"
+    >
+      {/* Subtle Architectural Emerald Glow + Watermark Behind Right Portrait */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {/* Soft Mint / Emerald Studio Rim Glow */}
+        <div
+          className="absolute top-[2%] right-[-8%] h-[620px] w-[700px] rounded-full blur-[120px] opacity-80 sm:right-0 sm:h-[700px] sm:w-[760px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 55% 45%, rgba(84, 230, 176, 0.44) 0%, rgba(8, 127, 91, 0.16) 44%, transparent 74%)",
+          }}
         />
-        <motion.div
-          animate={{ scale: [1, 1.1, 1], opacity: [0.1, 0.2, 0.1] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute left-0 bottom-0 w-96 h-96 bg-blue-500 rounded-full opacity-10 blur-3xl"
-        />
+        {/* Crisp Circular Editorial Orbit Accent */}
+        <div className="absolute top-12 right-[2%] hidden h-[540px] w-[540px] rounded-full border border-dd-emerald/15 lg:block xl:right-[6%] xl:h-[600px] xl:w-[600px]" />
+        {/* Giant Subtle Geometric "D" Brand Watermark */}
+        <div className="absolute top-20 right-[6%] hidden text-dd-emerald opacity-[0.065] lg:block xl:right-[10%]">
+          <DevDaveMark monochrome className="h-[420px] w-[420px] xl:h-[470px] xl:w-[470px]" />
+        </div>
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <motion.div
-            initial="initial"
-            animate="animate"
-            variants={staggerContainer}
-            className="space-y-8 relative z-20"
-          >
-            <div className="space-y-4">
-              <motion.p variants={fadeInUp} className="text-slate-600 dark:text-slate-400 text-lg font-medium">
-                Hi, I'm a {" "}
-                <span className="text-orange-500 font-semibold inline-block min-w-[140px]">
-                  {roles[currentRole]}
+      <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+        {/* Main Asymmetrical Split Hero (Left Editorial Statement + Oversized Interactive Portrait) */}
+        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12 lg:gap-4">
+          {/* Left Column: High-Impact Typography & Conversion CTAs */}
+          <div className="relative z-20 pb-2 lg:col-span-6 lg:pb-16 xl:col-span-6">
+            {/* Location Eyebrow Pill */}
+            <FadeReveal immediate delay={0.04} y={10} className="mb-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-dd-emerald/20 bg-white/85 px-3.5 py-1.5 backdrop-blur-md">
+                <MapPin className="h-3.5 w-3.5 text-dd-emerald" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-dd-ink-dark/80">
+                  {BRAND.location}
                 </span>
-              </motion.p>
-              <motion.h1 variants={fadeInUp} className="text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-900 dark:text-white leading-tight">
-                A Full-Stack
-                <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600">
-                  Engineer
-                </span>
-              </motion.h1>
-            </div>
+              </div>
+            </FadeReveal>
 
-            <motion.p variants={fadeInUp} className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed max-w-xl">
-              Full-stack developer specializing in Python (Django, Flask, FastAPI), Laravel, and Next.js.
-              Experienced with MongoDB, PostgreSQL, and MySQL databases. Passionate about building scalable
-              applications and crafting clean, efficient code.
-            </motion.p>
+            {/* Oversized Editorial Headline */}
+            <h1 className="max-w-[13ch] text-[clamp(2.75rem,5.5vw,5.1rem)] font-bold leading-[1.01] tracking-[-0.045em] text-dd-ink-dark">
+              <LineReveal immediate delay={0.1}>
+                I build digital
+              </LineReveal>
+              <LineReveal immediate delay={0.18}>
+                products that
+              </LineReveal>
+              <LineReveal immediate delay={0.26}>
+                move businesses <span className="text-dd-emerald">forward.</span>
+              </LineReveal>
+            </h1>
 
-            <motion.div variants={fadeInUp} className="flex flex-wrap gap-4">
-              <a href="#projects" className="group relative inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-full font-semibold transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/50">
-                <span>Explore Work</span>
-                <ArrowDown className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                <div className="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>
+            {/* Supporting Positioning Description */}
+            <FadeReveal immediate delay={0.36} y={14} className="mt-6 max-w-[520px]">
+              <p className="text-base leading-[1.7] text-dd-muted-light sm:text-[18px]">
+                Software engineer, digital product builder and technical partner based in{" "}
+                <span className="font-medium text-dd-ink-dark">{BRAND.location}</span> — creating
+                scalable web applications, intelligent systems and mobile experiences that solve
+                real business problems.
+              </p>
+            </FadeReveal>
+
+            {/* Editorial Action Row */}
+            <FadeReveal
+              immediate
+              delay={0.44}
+              y={14}
+              className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
+            >
+              <a
+                href="#projects"
+                className="group inline-flex items-center gap-2 border-b-2 border-dd-emerald pb-1.5 text-[15px] font-semibold text-dd-emerald transition-colors hover:border-dd-emerald-dark hover:text-dd-emerald-dark"
+              >
+                <span>Explore selected work</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
-              <motion.button
-                onClick={handleDownloadResume}
-                className="group relative inline-flex items-center gap-2 bg-transparent border-2 border-orange-500 text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 px-8 py-4 rounded-full font-semibold transition-all duration-300"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+              <a
+                href="#contact"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-dd-black pl-6 pr-2 py-2 text-sm font-semibold text-dd-light transition-all duration-300 hover:bg-dd-emerald-dark"
               >
-                <span>Download Resume</span>
-                <Download className="w-5 h-5" />
-              </motion.button>
-            </motion.div>
+                <span>Let&apos;s Build Something</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-dd-mint text-dd-black transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.25} />
+                </span>
+              </a>
 
-            {/* Stats */}
-            <motion.div variants={fadeInUp} className="grid grid-cols-3 gap-2 sm:gap-6 pt-6 sm:pt-8 border-t border-slate-200/60 dark:border-slate-800/60 lg:border-none">
-              <div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white">33+</p>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-tight">Projects Completed</p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white">5+</p>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-tight">Years Experience</p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white">30+</p>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-tight">Happy Clients</p>
-              </div>
-            </motion.div>
-          </motion.div>
+              <a
+                href={BRAND.resumePath}
+                download={BRAND.resumeFilename}
+                className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-dd-muted-light transition-colors hover:text-dd-emerald"
+              >
+                <Download className="h-3.5 w-3.5 text-dd-emerald" />
+                <span>Resume PDF</span>
+              </a>
+            </FadeReveal>
+          </div>
 
-          {/* Right Content - Image with Cards */}
+          {/* Right Column: Enlarged Editorial Monochrome-to-Color Cutout Portrait */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative mt-8 sm:mt-12 lg:mt-0 z-10"
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.85, delay: 0.14, ease: STUDIO_EASE }}
+            className="relative mx-auto flex w-full max-w-[440px] items-end justify-center sm:max-w-[500px] lg:col-span-6 lg:max-w-none lg:justify-end"
           >
-            {/* Orange blob background */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] lg:w-[580px] lg:h-[580px] bg-gradient-to-br from-orange-400 to-orange-600 rounded-[40%_60%_70%_30%/40%_50%_60%_50%] animate-blob opacity-80 sm:opacity-100"></div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setPortraitColorActive((prev) => !prev)}
+              aria-pressed={portraitColorActive}
+              aria-label="Toggle color view of David Akanang's portrait"
+              className="group/portrait relative flex w-full max-w-[460px] cursor-pointer items-end justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-dd-emerald sm:max-w-[510px] lg:max-w-[560px] xl:max-w-[600px]"
+            >
+              {/* Dynamic Emerald Halo That Brightens Smoothly on Hover */}
+              <div
+                className={`pointer-events-none absolute inset-x-4 bottom-8 top-6 rounded-full blur-[65px] transition-all duration-700 ${
+                  portraitColorActive
+                    ? "scale-105 opacity-95"
+                    : "opacity-55 group-hover/portrait:scale-105 group-hover/portrait:opacity-95"
+                }`}
+                style={{
+                  background:
+                    "radial-gradient(circle at 55% 45%, rgba(84, 230, 176, 0.45) 0%, rgba(8, 127, 91, 0.18) 54%, transparent 78%)",
+                }}
+                aria-hidden="true"
+              />
 
-            {/* Profile Image Container */}
-            <div className="relative z-10 mx-auto max-w-[280px] sm:max-w-sm lg:max-w-md">
-              <div className="relative bg-white dark:bg-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl">
-                <div className="aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-700">
-                  <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-600 flex items-center justify-center">
-                    <Image
-                      src="/images/profile3.png"
-                      alt="Devdave - Web Developer"
-                      width={700}
-                      height={700}
-                      className="w-full h-full object-cover"
-                      priority
-                    />
-                  </div>
-                </div>
-
-                {/* Floating Card 1 - Top Right */}
-                <motion.div
-                  animate={{ y: [-10, 10, -10] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-3 -right-2 sm:-top-6 sm:-right-6 bg-slate-800 dark:bg-slate-700 text-white px-3.5 py-2 sm:px-6 sm:py-4 rounded-xl sm:rounded-2xl shadow-xl z-20"
-                >
-                  <p className="text-xs sm:text-sm font-medium text-slate-300">Web Developer</p>
-                  <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1">5+ Years Experience</p>
-                </motion.div>
-
-                {/* Floating Card 2 - Bottom Left */}
-                <motion.div
-                  animate={{ y: [10, -10, 10] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="absolute -bottom-3 -left-2 sm:-bottom-6 sm:-left-6 bg-white dark:bg-slate-800 px-4 py-2.5 sm:px-8 sm:py-6 rounded-xl sm:rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 z-20"
-                >
-                  <p className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white">33+</p>
-                  <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 sm:mt-1">Project Completed</p>
-                </motion.div>
-
-                {/* Decorative elements */}
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-4 -left-4 w-20 h-20 bg-orange-500 rounded-full opacity-20 blur-xl"
-                />
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-                  className="absolute -bottom-4 -right-4 w-24 h-24 bg-blue-500 rounded-full opacity-20 blur-xl"
+              <div
+                className="relative aspect-[930/1050] w-full select-none"
+                style={{
+                  maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
+                }}
+              >
+                <Image
+                  src={BRAND.heroCutoutImage}
+                  alt="David Akanang — Software Engineer and Digital Product Builder"
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 440px, (max-width: 1024px) 510px, 600px"
+                  className={`object-contain object-bottom drop-shadow-[0_22px_45px_rgba(6,61,48,0.16)] transition-all duration-700 ease-out will-change-[filter,transform] ${
+                    portraitColorActive
+                      ? "grayscale-0 contrast-100 saturate-105 scale-[1.015]"
+                      : "grayscale contrast-[1.08] group-hover/portrait:grayscale-0 group-hover/portrait:contrast-100 group-hover/portrait:saturate-105 group-hover/portrait:scale-[1.015]"
+                  }`}
                 />
               </div>
-            </div>
+            </button>
           </motion.div>
         </div>
+
+        {/* Top-Notch Above-The-Fold Selected Work Studio Showcase Cards */}
+        <FadeReveal immediate delay={0.48} y={20} className="relative z-20 mt-6 lg:-mt-8">
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <div className="inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-dd-muted-light">
+              <span className="h-[1.5px] w-7 bg-dd-emerald" aria-hidden="true" />
+              <span>Selected Work</span>
+              <span className="hidden text-dd-ink-dark/30 sm:inline">·</span>
+              <span className="hidden text-dd-ink-dark/60 sm:inline">04 Flagship Previews</span>
+            </div>
+
+            <a
+              href="#expertise"
+              className="group hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-dd-muted-light transition-colors hover:text-dd-emerald sm:inline-flex"
+            >
+              <span>Scroll for expertise</span>
+              <ArrowDown className="h-3.5 w-3.5 text-dd-emerald transition-transform duration-300 group-hover:translate-y-0.5" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
+            {HERO_WORK_PREVIEW.map((project, idx) => {
+              const targetHref = isValidExternalUrl(project.liveUrl)
+                ? project.liveUrl
+                : "#projects";
+              const isExternal = targetHref.startsWith("http");
+              const displayHost = getDisplayHost(project.liveUrl);
+              const isEmeraldTone = idx === 1 || idx === 2;
+
+              return (
+                <a
+                  key={project.slug}
+                  href={targetHref}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  className={`group relative overflow-hidden rounded-2xl border transition-all duration-500 hover:-translate-y-1 ${
+                    isEmeraldTone
+                      ? "border-dd-mint/20 bg-[#062920] text-dd-light hover:border-dd-mint/55 hover:shadow-[0_24px_60px_-24px_rgba(6,61,48,0.65)]"
+                      : "border-black/15 bg-dd-black text-dd-light hover:border-dd-mint/50 hover:shadow-[0_24px_60px_-24px_rgba(8,11,10,0.6)]"
+                  }`}
+                >
+                  {/* Subtle Ambient Corner Glow on Hover */}
+                  <div
+                    className="pointer-events-none absolute -top-20 -left-16 h-48 w-48 rounded-full opacity-0 blur-[70px] transition-opacity duration-500 group-hover:opacity-65"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(84,230,176,0.45) 0%, transparent 72%)",
+                    }}
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative z-10 grid grid-cols-1 items-stretch sm:min-h-[214px] sm:grid-cols-12">
+                    {/* Left Editorial Info Column */}
+                    <div className="order-2 flex flex-col justify-between p-5 sm:order-1 sm:col-span-5 sm:p-6">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+                          <span className="text-dd-mint">0{idx + 1}</span>
+                          <span className="text-white/25">/</span>
+                          <span className="truncate text-dd-light/65">{project.category}</span>
+                        </div>
+
+                        <h2 className="mt-3 text-lg font-bold tracking-[-0.025em] text-dd-light transition-colors group-hover:text-dd-mint sm:text-xl">
+                          {project.shortTitle ?? project.title}
+                        </h2>
+                        <p className="mt-1.5 text-xs leading-relaxed text-dd-light/70 sm:text-[13px]">
+                          {project.heroTagline ?? project.category}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+                        <span className="truncate font-mono text-[10px] text-dd-muted">
+                          {displayHost ?? "Live Case Study"}
+                        </span>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dd-mint/30 bg-dd-mint/10 text-dd-mint transition-all duration-300 group-hover:border-dd-mint group-hover:bg-dd-mint group-hover:text-dd-black">
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right Elevated Real Product UI Frame */}
+                    <div className="relative order-1 overflow-hidden px-4 pt-4 sm:order-2 sm:col-span-7 sm:px-0 sm:pt-5 sm:pl-3">
+                      <div className="relative h-full w-full overflow-hidden rounded-t-xl border border-b-0 border-white/15 bg-dd-surface shadow-[0_14px_40px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out sm:rounded-tl-xl sm:rounded-tr-none sm:border-r-0 group-hover:-translate-y-1 sm:group-hover:-translate-x-1">
+                        {/* Minimal Studio Browser Top Chrome */}
+                        <div className="flex items-center gap-1.5 border-b border-white/10 bg-dd-black/90 px-3 py-2">
+                          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-dd-mint/70" />
+                          {displayHost && (
+                            <span className="ml-2 truncate font-mono text-[9px] tracking-wider text-dd-muted">
+                              {displayHost}
+                            </span>
+                          )}
+                        </div>
+                        <div className="relative aspect-[16/9] w-full overflow-hidden sm:aspect-auto sm:h-[calc(100%-26px)] sm:min-h-[154px]">
+                          <Image
+                            src={project.image}
+                            alt={`${project.title} live interface preview`}
+                            fill
+                            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 55vw, 32vw"
+                            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </FadeReveal>
       </div>
-
-      {/* Scroll Indicator */}
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:block"
-      >
-        <div className="w-6 h-10 border-2 border-slate-400 dark:border-slate-600 rounded-full flex items-start justify-center p-2">
-          <motion.div
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            className="w-1.5 h-3 bg-orange-500 rounded-full"
-          />
-        </div>
-      </motion.div>
-
-      <style jsx>{`
-        @keyframes blob {
-          0%, 100% {
-            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
-          }
-          50% {
-            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-          }
-        }
-        .animate-blob {
-          animation: blob 8s ease-in-out infinite;
-        }
-      `}</style>
     </section>
   );
 }
