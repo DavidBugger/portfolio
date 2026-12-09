@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --dd-black: #080B0A;
+  --dd-surface: #101513;
+  --dd-surface-elevated: #161E1B;
+  --dd-emerald-dark: #063D30;
+  --dd-emerald: #087F5B;
+  --dd-mint: #54E6B0;
+  --dd-mint-soft: #A5F3D2;
+  --dd-light: #F4F5F1;
+  --dd-light-elevated: #FFFFFF;
+  --dd-ink-dark: #080B0A;
+  --dd-muted: #969E99;
+  --dd-muted-light: #525D57;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-dd-black: var(--dd-black);
+  --color-dd-surface: var(--dd-surface);
+  --color-dd-surface-elevated: var(--dd-surface-elevated);
+  --color-dd-emerald-dark: var(--dd-emerald-dark);
+  --color-dd-emerald: var(--dd-emerald);
+  --color-dd-mint: var(--dd-mint);
+  --color-dd-mint-soft: var(--dd-mint-soft);
+  --color-dd-light: var(--dd-light);
+  --color-dd-light-elevated: var(--dd-light-elevated);
+  --color-dd-ink-dark: var(--dd-ink-dark);
+  --color-dd-muted: var(--dd-muted);
+  --color-dd-muted-light: var(--dd-muted-light);
+
+  --font-sans: var(--font-manrope), "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
+html {
+  background-color: var(--dd-black);
+  color: var(--dd-light);
+  overflow-x: clip;
+  scroll-padding-top: 5rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--dd-black);
+  color: var(--dd-light);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--dd-mint);
+  color: var(--dd-black);
+}
+
+:focus-visible {
+  outline: 2px solid var(--dd-mint);
+  outline-offset: 3px;
+}
+
+/* Signature subtle architectural dot-matrix surface for dark hero / contact sections */
+.dd-dot-matrix {
+  background-image: radial-gradient(rgba(165, 243, 210, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dd-dot-matrix-subtle {
+  background-image: radial-gradient(rgba(165, 243, 210, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dd-dot-matrix-light {
+  background-image: radial-gradient(rgba(8, 11, 10, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes dd-aura-drift {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-50%, -14px, 0) scale(1.06);
+    opacity: 0.9;
+  }
+}
+
+.dd-aura-animate {
+  animation: dd-aura-drift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-aura-animate {
+    animation: none;
+  }
 }

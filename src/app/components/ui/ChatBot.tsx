@@ -1,45 +1,58 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, Bot, User } from "lucide-react";
+import { MessageCircle, X, Sparkles, User } from "lucide-react";
+import { CONTACT_DETAILS } from "@/lib/portfolio-data";
+import { STUDIO_EASE } from "@/lib/motion";
 
 type Message = {
   id: string;
   sender: "bot" | "user";
-  text: React.ReactNode;
+  text: ReactNode;
 };
 
 const QA_DATA = [
   {
     id: "who-is-david",
     question: "Who is David?",
-    answer: "David is a Python Software Engineer specializing in backend infrastructure, REST APIs, and microservices. He has over 5 years of experience building scalable systems and AI integrations!",
+    answer:
+      "David Akanang (DevDave Solutions) is a software engineer and digital product builder based in Abuja, Nigeria with 5+ years of experience shipping scalable web platforms, mobile apps, backend APIs, and AI systems.",
   },
   {
     id: "core-skills",
-    question: "What are your core skills?",
-    answer: "My core stack includes Python (FastAPI, Django), TypeScript, Docker, and CI/CD pipelines. I'm also a power user of AI coding assistants like Cursor and GitHub Copilot.",
+    question: "What is your core stack?",
+    answer:
+      "Frontend: React, Next.js, TypeScript, Tailwind CSS. Backend: Python (Django, FastAPI, Flask), PHP/Laravel, PostgreSQL, Redis. Mobile: Flutter & Dart. Plus Docker, AWS, CI/CD, and applied AI integrations.",
   },
   {
-    id: "target-roles",
-    question: "What roles are you looking for?",
-    answer: "I am currently looking for roles as a Python Docker Engineer, Backend Integration Engineer, or AI Infrastructure Specialist, particularly in remote, distributed teams.",
+    id: "services",
+    question: "What services do you offer?",
+    answer:
+      "Web Application Development, Mobile Application Development, Backend Engineering & API Development, Cloud Infrastructure & DevOps, and Technical Consulting.",
   },
   {
     id: "contact",
-    question: "How can I contact you?",
+    question: "How can we start a project?",
     answer: (
       <>
-        You can reach out directly via email at davidakanang@gmail.com or connect with me on{" "}
+        Email{" "}
         <a
-          href="https://www.linkedin.com/in/david-akanang-0789771a4/"
+          href={`mailto:${CONTACT_DETAILS.email}`}
+          className="font-semibold text-dd-mint underline underline-offset-2"
+        >
+          {CONTACT_DETAILS.email}
+        </a>
+        , call {CONTACT_DETAILS.phoneDisplay}, or{" "}
+        <a
+          href={CONTACT_DETAILS.calendlyUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-orange-500 font-semibold hover:underline"
+          className="font-semibold text-dd-mint underline underline-offset-2"
         >
-          LinkedIn
-        </a>!
+          book a consultation call
+        </a>
+        .
       </>
     ),
   },
@@ -51,104 +64,147 @@ export default function ChatBot() {
     {
       id: "welcome",
       sender: "bot",
-      text: "Hi there! 👋 I'm David's AI Assistant. Ask me anything about his experience!",
+      text: "Hello — I'm the DevDave Solutions assistant. Choose a topic below to learn about David's work and availability.",
     },
   ]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const replyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const messageCounterRef = useRef(0);
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isOpen]);
 
-  const handleQuestionClick = (qa: typeof QA_DATA[0]) => {
-    // Add user message
-    const userMsg: Message = { id: Date.now().toString(), sender: "user", text: qa.question };
+  useEffect(() => {
+    return () => {
+      if (replyTimeoutRef.current) {
+        clearTimeout(replyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  const handleQuestionClick = (qa: (typeof QA_DATA)[number]) => {
+    messageCounterRef.current += 1;
+    const userMsgId = `user-${messageCounterRef.current}`;
+    const userMsg: Message = {
+      id: userMsgId,
+      sender: "user",
+      text: qa.question,
+    };
     setMessages((prev) => [...prev, userMsg]);
 
-    // Simulate bot thinking delay
-    setTimeout(() => {
-      const botMsg: Message = { id: (Date.now() + 1).toString(), sender: "bot", text: qa.answer };
+    if (replyTimeoutRef.current) {
+      clearTimeout(replyTimeoutRef.current);
+    }
+
+    replyTimeoutRef.current = setTimeout(() => {
+      messageCounterRef.current += 1;
+      const botMsg: Message = {
+        id: `bot-${messageCounterRef.current}`,
+        sender: "bot",
+        text: qa.answer,
+      };
       setMessages((prev) => [...prev, botMsg]);
-    }, 600);
+    }, 450);
   };
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end">
+    <div className="fixed right-5 bottom-20 z-50 flex flex-col items-end sm:right-6 sm:bottom-22">
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            transition={{ duration: 0.2 }}
-            className="mb-4 w-[350px] sm:w-[400px] overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col"
-            style={{ height: "500px", maxHeight: "80vh" }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.25, ease: STUDIO_EASE }}
+            role="dialog"
+            aria-label="DevDave Solutions assistant"
+            className="mb-3 flex w-[calc(100vw-2.5rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-dd-mint/25 bg-dd-surface text-dd-light shadow-[0_24px_70px_rgba(0,0,0,0.6)]"
+            style={{ height: "470px", maxHeight: "74vh" }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between bg-orange-500 p-4 text-white">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur">
-                  <Bot size={18} />
-                </div>
+            <div className="flex items-center justify-between border-b border-white/10 bg-dd-emerald-dark/80 px-4 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-dd-mint/35 bg-dd-black/50 text-dd-mint">
+                  <Sparkles className="h-4 w-4" />
+                </span>
                 <div>
-                  <h3 className="font-semibold text-sm">David's Assistant</h3>
-                  <p className="text-xs text-white/80">Online</p>
+                  <h3 className="text-sm font-semibold tracking-tight text-dd-light">
+                    DevDave Assistant
+                  </h3>
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-dd-mint-soft">
+                    <span className="h-1.5 w-1.5 rounded-full bg-dd-mint" aria-hidden="true" />
+                    Online
+                  </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-full p-1.5 hover:bg-white/20 transition-colors"
-                aria-label="Close chat"
+                className="rounded-full p-1.5 text-dd-light/70 transition-colors hover:bg-white/10 hover:text-dd-light"
+                aria-label="Close assistant"
               >
-                <X size={18} />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-900/50">
+            <div className="flex-1 space-y-3.5 overflow-y-auto bg-dd-black/60 p-4">
               {messages.map((msg) => (
                 <motion.div
                   key={msg.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"} gap-2`}
+                  transition={{ duration: 0.24, ease: STUDIO_EASE }}
+                  className={`flex gap-2 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {msg.sender === "bot" && (
-                    <div className="mt-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-500 dark:bg-orange-500/20">
-                      <Bot size={12} />
-                    </div>
+                    <span className="mt-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dd-mint/25 bg-dd-emerald-dark/60 text-dd-mint">
+                      <Sparkles className="h-3 w-3" />
+                    </span>
                   )}
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${msg.sender === "user"
-                      ? "bg-orange-500 text-white rounded-br-none"
-                      : "bg-white text-slate-800 dark:bg-slate-800 dark:text-slate-200 shadow-sm border border-slate-100 dark:border-slate-700 rounded-bl-none"
-                      }`}
+                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                      msg.sender === "user"
+                        ? "rounded-br-sm bg-dd-mint font-medium text-dd-black"
+                        : "rounded-bl-sm border border-white/10 bg-dd-surface text-dd-light/90"
+                    }`}
                   >
                     {msg.text}
                   </div>
                   {msg.sender === "user" && (
-                    <div className="mt-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400">
-                      <User size={12} />
-                    </div>
+                    <span className="mt-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-dd-muted">
+                      <User className="h-3 w-3" />
+                    </span>
                   )}
                 </motion.div>
               ))}
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input / Suggestion Area */}
-            <div className="border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-              <p className="text-xs text-slate-500 mb-3 font-medium">Ask a question:</p>
-              <div className="flex flex-wrap gap-2">
+            {/* Quick Prompt Suggestions */}
+            <div className="border-t border-white/10 bg-dd-surface p-3.5">
+              <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-dd-muted">
+                Quick questions
+              </p>
+              <div className="flex flex-wrap gap-1.5">
                 {QA_DATA.map((qa) => (
                   <button
                     key={qa.id}
+                    type="button"
                     onClick={() => handleQuestionClick(qa)}
-                    className="text-xs bg-orange-50 text-orange-600 hover:bg-orange-100 dark:bg-orange-500/10 dark:text-orange-400 dark:hover:bg-orange-500/20 border border-orange-200 dark:border-orange-500/30 px-3 py-1.5 rounded-full transition-colors text-left"
+                    className="rounded-full border border-dd-mint/25 bg-dd-emerald-dark/35 px-3 py-1.5 text-left text-xs text-dd-mint-soft transition-colors hover:border-dd-mint hover:bg-dd-mint hover:text-dd-black"
                   >
                     {qa.question}
                   </button>
@@ -159,44 +215,44 @@ export default function ChatBot() {
         )}
       </AnimatePresence>
 
-      {/* Floating Button */}
+      {/* Restyled Floating Trigger */}
       <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-500 text-white shadow-lg shadow-orange-500/30 hover:bg-orange-600 transition-colors z-50 relative"
-        aria-label="Toggle chat"
+        type="button"
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="relative flex h-12 w-12 items-center justify-center rounded-full border border-dd-mint/40 bg-dd-emerald-dark text-dd-mint shadow-[0_12px_36px_rgba(6,61,48,0.65)] transition-colors hover:bg-dd-mint hover:text-dd-black"
+        aria-label={isOpen ? "Close DevDave assistant" : "Open DevDave assistant"}
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
-            <motion.div
+            <motion.span
               key="close"
-              initial={{ rotate: -90, opacity: 0 }}
+              initial={{ rotate: -60, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              exit={{ rotate: 60, opacity: 0 }}
+              transition={{ duration: 0.18 }}
             >
-              <X size={24} />
-            </motion.div>
+              <X className="h-5 w-5" />
+            </motion.span>
           ) : (
-            <motion.div
+            <motion.span
               key="open"
-              initial={{ rotate: -90, opacity: 0 }}
+              initial={{ rotate: -60, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              exit={{ rotate: 60, opacity: 0 }}
+              transition={{ duration: 0.18 }}
             >
-              <MessageCircle size={24} />
-            </motion.div>
+              <MessageCircle className="h-5 w-5" />
+            </motion.span>
           )}
         </AnimatePresence>
 
-        {/* Unread badge indicator (Optional nice touch) */}
         {!isOpen && (
-          <span className="absolute top-0 right-0 flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 border-2 border-orange-500"></span>
-          </span>
+          <span
+            className="absolute top-0 right-0 flex h-2.5 w-2.5 rounded-full bg-dd-mint ring-2 ring-dd-black"
+            aria-hidden="true"
+          />
         )}
       </motion.button>
     </div>

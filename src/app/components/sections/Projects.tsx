@@ -1,237 +1,118 @@
 "use client";
 
-import { useState } from "react";
-import { ExternalLink, Github, Smartphone, ChevronLeft, ChevronRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Github,
+  Globe,
+  Smartphone,
+} from "lucide-react";
+import {
+  ALL_PROJECTS,
+  ARCHIVE_PROJECTS,
+  FEATURED_PROJECTS,
+  VERIFIED_STATS,
+  getDisplayHost,
+  getNextSlideIndex,
+  getPrevSlideIndex,
+  getProjectCategories,
+  getProjectSlides,
+  getShowcaseSurface,
+  isValidExternalUrl,
+  resolveVisibleProjects,
+  type ProjectItem,
+} from "@/lib/portfolio-data";
+import { STUDIO_EASE } from "@/lib/motion";
+import { FadeReveal, LineReveal, SectionEyebrow } from "../ui/Reveal";
 
-const categories = ["All", "Mobile Apps", "Web Apps", "Logistics & E-commerce", "AI & ML Solutions", "Tax & Audit Solutions", "Oil & Gas Solutions"];
+const CATEGORIES = getProjectCategories(ALL_PROJECTS);
 
-export interface ProjectItem {
-  id: number;
-  title: string;
-  category: string;
-  tags: string[];
-  description: string;
-  image: string;
-  screenshots?: string[];
-  liveUrl?: string;
-  githubUrl?: string;
-  gradient: string;
+const PROOF_STRIP_IMAGES = [
+  { src: "/projects/oya_landing.png", alt: "Oya Riyders mobility platform preview" },
+  { src: "/projects/eventafrika.png", alt: "EventAfrika ticketing platform preview" },
+  { src: "/projects/nuri.png", alt: "Nuri food marketplace preview" },
+  { src: "/projects/vendrush.png", alt: "VendRush delivery infrastructure preview" },
+] as const;
+
+function isPortraitSlide(project: ProjectItem, slideSrc: string, slideIndex: number): boolean {
+  if (project.presentation !== "mobile-showcase") return false;
+  if (
+    slideIndex === 0 &&
+    (slideSrc.endsWith("/nuri.png") || slideSrc.endsWith("/autorentals.png"))
+  ) {
+    return false;
+  }
+  return true;
 }
 
-const projects: ProjectItem[] = [
-  {
-    id: 20,
-    title: "Auto Rentals",
-    category: "Mobile Apps",
-    tags: ["Mobile App", "Flutter", "Android", "Google Play", "Car Rental", "E-Hailing"],
-    description: "A published on-demand vehicle rental and booking mobile application on Google Play. Features seamless car discovery, transparent daily rates, booking receipts, and real-time ride reservation workflows.",
-    image: "/projects/autorentals.png",
-    screenshots: [
-      "/projects/autorentals.jpg",
-      "/projects/autorentals.png",
-    ],
-    liveUrl: "https://play.google.com/store/apps/details?id=com.autorentals.app&pcampaignid=web_share",
-    gradient: "from-red-600 via-rose-700 to-slate-900",
-  },
-  {
-    id: 19,
-    title: "Nuri",
-    category: "Mobile Apps",
-    tags: ["Mobile App", "Flutter", "Sustainability", "Food Tech", "E-commerce"],
-    description: "A community food marketplace mobile app that empowers restaurants, bakeries, and food businesses to share surplus meals at discounted prices—reducing waste and recovering value.",
-    image: "/projects/nuri_home.png",
-    screenshots: [
-      "/projects/nuri_home.png",
-      "/projects/nuri_search.png",
-      "/projects/nuri_orders.png",
-      "/projects/nuri_wallet.png",
-    ],
-    liveUrl: "https://thenuriapp.com/",
-    gradient: "from-lime-500 to-emerald-700",
-  },
-  {
-    id: 18,
-    title: "EventAfrika",
-    category: "Web Apps",
-    tags: ["Next.js", "Ticketing", "Events", "Payment Integration"],
-    description: "A comprehensive event discovery and ticketing platform for Nigeria. Allows users to discover, book, and host iconic events including concerts, tech summits, and cultural festivals with a secure checkout experience.",
-    image: "/projects/eventafrika.png",
-    liveUrl: "https://www.eventafrika.com/",
-    gradient: "from-purple-500 to-pink-600",
-  },
-  {
-    id: 17,
-    title: "FoodRescue (Open Source)",
-    category: "Web Apps",
-    tags: ["Collaboration", "Open Source", "Code Review", "Frontend"],
-    description: "An open-source collaboration platform connecting communities to reduce food waste. Contributed to feature implementation, code reviews, and software quality improvements alongside an international team of developers.",
-    image: "/projects/foodrescue.png",
-    liveUrl: "https://foodrescue-deploy-client.vercel.app/",
-    gradient: "from-green-500 to-emerald-600",
-  },
-  {
-    id: 16,
-    title: "ChatBot Pro",
-    category: "AI & ML Solutions",
-    tags: ["Next.js", "OpenAI", "Tailwind CSS", "SaaS", "WhatsApp API"],
-    description: "An AI-powered chatbot SaaS platform that captures leads, answers questions, and books appointments 24/7. Built for real estate, hotels, and logistics companies in Abuja — 3 mins to first lead, 0 missed inquiries.",
-    image: "/projects/chatbot-pro.png",
-    liveUrl: "https://chatbot-pro-phi.vercel.app/",
-    gradient: "from-lime-400 to-emerald-700",
-  },
-  {
-    id: 15,
-    title: "Remote Job Automator",
-    category: "AI & ML Solutions",
-    tags: ["Python", "Google Gemini", "Web Scraping", "Automation"],
-    description: "A fully automated, 7-phase pipeline designed to scan for remote job openings, find recruiter contacts, and generate personalized AI-driven pitches using Google Gemini.",
-    image: "/projects/remote-jobs-automator.png",
-    liveUrl: "https://github.com/DavidBugger/remote-jobs-automator",
-    githubUrl: "https://github.com/DavidBugger/remote-jobs-automator",
-    gradient: "from-emerald-500 to-teal-700",
-  },
-  {
-    id: 13,
-    title: "Oya Riyders Mobility Platform",
-    category: "Logistics & E-commerce",
-    tags: ["Next.js", "Tailwind CSS", "Supabase", "Paystack", "Google Maps"],
-    description: "Lead developer for a full-scale mobility solution offering safe, reliable, and affordable rides. Built with real-time tracking, automated dispatching, and a secure cashless payment ecosystem.",
-    image: "/projects/oya_landing.png",
-    liveUrl: "https://oyariyders.com/",
-    gradient: "from-orange-500 to-red-600",
-  },
-  {
-    id: 14,
-    title: "DVCEHF Humanitarian Portal",
-    category: "Web Apps",
-    tags: ["Next.js", "Tailwind CSS", "Framer Motion", "Supabase"],
-    description: "An NGO platform for the Displaced and Vulnerable Children Education and Health Foundation. Facilitates donations, impact tracking, and community outreach for IDPs.",
-    image: "/projects/dvcehf.png",
-    liveUrl: "https://www.dvcehf.org/",
-    gradient: "from-blue-500 to-teal-600",
-  },
-  {
-    id: 9,
-    title: "VendRush Delivery Platform",
-    category: "Logistics & E-commerce",
-    tags: ["TypeScript", "Supabase", "Next.js", "PostGIS", "Edge Functions"],
-    description: "Lead architect for a serverless hyperlocal delivery infrastructure. Built complex rider dispatch algorithms, real-time tracking systems, and secure end-to-end payment flows.",
-    image: "/projects/vendrush.png",
-    liveUrl: "https://vendrush.com",
-    gradient: "from-blue-600 to-indigo-700",
-  },
-  {
-    id: 10,
-    title: "Intelligent Flood Warning System",
-    category: "AI & ML Solutions",
-    tags: ["Python", "XGBoost", "LSTM", "Next.js", "FastAPI"],
-    description: "High-impact environmental AI pipeline predicting coastal flooding via XGBoost/LSTM models. Featuring an interactive dashboard with real-time risk assessment maps.",
-    image: "/projects/flood.png",
-    githubUrl: "https://github.com/DavidBugger/intelligent-flood-prediction",
-    gradient: "from-cyan-500 to-blue-600",
-  },
-  {
-    id: 11,
-    title: "Gonarlafiya Livestock AI",
-    category: "AI & ML Solutions",
-    tags: ["FastAPI", "Python", "ML Model", "GCP"],
-    description: "AI-driven disease prediction API for farmers. Providing multilingual disease advice (English/Hausa) based on symptom analysis and historical data.",
-    image: "/projects/gonar-lafiya.png",
-    liveUrl: "https://gonar-lafiya-api.onrender.com/docs",
-    gradient: "from-emerald-500 to-teal-700",
-  },
-  {
-    id: 12,
-    title: "CampLearn EdTech Core",
-    category: "Web Apps",
-    tags: ["Django", "PostgreSQL", "Redis", "Flutter"],
-    description: "Scalable EdTech backend for high-concurrency exam results and interactive learning. Managed real-time data synchronization between cross-platform clients.",
-    image: "/projects/camplearn.png",
-    liveUrl: "https://camplearn-backend.onrender.com/api/docs/",
-    gradient: "from-purple-600 to-indigo-800",
-  },
-  {
-    id: 1,
-    title: "Zambis Petroleum Operations Portal",
-    category: "Oil & Gas Solutions",
-    tags: ["Django", "Paystack", 'Next.js', "PostgreSQL"],
-    description: "An integrated digital operations platform for Zambis Petroleum, designed to streamline oilfield logistics, monitor equipment and asset utilization in real time, manage rentals and inventory, and support efficient operations across multiple field locations.",
-    image: "/projects/zambis.png",
-    liveUrl: "https://zambispetroleum.com",
-    gradient: "from-amber-500 to-slate-700",
-  },
-  // {
-  //   id: 3,
-  //   title: "Oya Riyders Dashboard",
-  //   category: "Web Apps",
-  //   tags: ["Next.js", "Paystack", 'Supabase', 'FastAPI', "PostgreSQL"],
-  //   description: "Analytics dashboard for ride bookings with real-time metrics",
-  //   image: "/projects/oya_riyders.png",
-  //   gradient: "from-orange-500 to-red-600",
-  // },
-  {
-    id: 5,
-    title: "Mabiz Global",
-    category: "Tax & Audit Solutions",
-    tags: ["Django", "Paystack", "PostgreSQL"],
-    description: "Designed and implemented the both the frontend & backend architecture for the Mabiz Global Website",
-    image: "/projects/mabiz.png",
-    liveUrl: "https://mabizglobal.com",
-    gradient: "from-yellow-500 to-orange-600",
-  },
-  {
-    id: 6,
-    title: "Learn Hausa Backend",
-    category: "Web Apps",
-    tags: ["Python", "DJango", "GraphQL", "WebSocket", "PostgreSQL"],
-    description: "API for learning Hausa language with AI integrations ",
-    image: "/projects/learn-hausa-backend.png",
-    liveUrl: "https://github.com/DavidBugger/learn-hausa-backend.git",
-    gradient: "from-pink-500 to-purple-600",
-  },
-  {
-    id: 7,
-    title: "Ministry of Education, Bauchi State (Backend Engineer)",
-    category: "Web Apps",
-    tags: ["PHP", "MySQL", "Redis", "Backend", "Performance Tuning"],
-    description: "Architected the backend for the BECE Result Portal, handling concurrent traffic for over 50,000 students. Introduced Redis caching to resolve legacy server response bottlenecks, drastically reducing latency during high-pressure result cycles. Optimized complex database queries and indexed large datasets to ensure 100% uptime and secure, real-time access for a high-traffic government platform.",
-    image: "/projects/bece.png",
-    liveUrl: "https://moebauchi.bu.gov.ng/bece_result/",
-    gradient: "from-blue-600 to-slate-800",
-  },
-  {
-    id: 8,
-    title: "Zac Motors Platform (Backend Engineer)",
-    category: "Web Apps",
-    tags: ["Backend", "API", "RESTful", "Automotive"],
-    description: "Designed and implemented backend APIs powering the Zac Motors automotive platform. Built secure and scalable RESTful services to support vehicle listings, inquiries, and administrative workflows. Implemented database-driven business logic to manage inventory, user interactions, and operational data. Optimized API performance and query efficiency to ensure fast response times under production usage. Collaborated with frontend teams to ensure seamless API consumption and reliable system integration.",
-    image: "/projects/zacmotors.png",
-    liveUrl: "https://zacmotors.com/",
-    gradient: "from-slate-700 to-orange-600",
-  }
-];
-
-function ProjectCard({ project }: { project: ProjectItem }) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+function FeaturedProjectShowcase({
+  project,
+  displayIndex,
+  isFiltered,
+}: {
+  project: ProjectItem;
+  displayIndex: number;
+  isFiltered: boolean;
+}) {
+  const [slideIndex, setSlideIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
-  const slides = project.screenshots && project.screenshots.length > 0
-    ? project.screenshots
-    : [project.image];
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ["start end", "end start"],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [-12, 12]);
+
+  const slides = getProjectSlides(project);
+  const safeSlideIndex = slideIndex < slides.length ? slideIndex : 0;
+  const currentSlide = slides[safeSlideIndex];
   const hasMultiple = slides.length > 1;
+  const portraitMode = isPortraitSlide(project, currentSlide, safeSlideIndex);
+  const isReversed = displayIndex % 2 === 1;
+  const surface = getShowcaseSurface(project, displayIndex, isFiltered);
+  const isLightPlate = surface === "light";
+  const isEmeraldPlate = surface === "emerald";
 
-  const prevSlide = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    e?.preventDefault();
-    setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+  const plateClasses = isLightPlate
+    ? "bg-dd-light-elevated text-dd-ink-dark border-black/[0.09] shadow-[0_28px_70px_-42px_rgba(8,11,10,0.22)] hover:border-dd-emerald/40"
+    : isEmeraldPlate
+      ? "bg-[#063D30] text-dd-light border-dd-mint/20 shadow-[0_28px_70px_-38px_rgba(6,61,48,0.5)] hover:border-dd-mint/45"
+      : "bg-dd-black text-dd-light border-black/15 shadow-[0_28px_70px_-38px_rgba(8,11,10,0.45)] hover:border-dd-mint/40";
+
+  const mutedText = isLightPlate
+    ? "text-dd-muted-light"
+    : isEmeraldPlate
+      ? "text-dd-light/80"
+      : "text-dd-muted";
+  const accentText = isLightPlate ? "text-dd-emerald" : "text-dd-mint";
+  const tagClasses = isLightPlate
+    ? "border-black/12 bg-dd-light text-dd-ink-dark/80"
+    : "border-white/14 bg-dd-black/35 text-dd-mint-soft";
+  const primaryCtaClasses = isLightPlate
+    ? "bg-dd-black text-dd-light hover:bg-dd-emerald-dark"
+    : "bg-dd-mint text-dd-black hover:bg-dd-mint-soft";
+  const primaryBadgeClasses = isLightPlate
+    ? "bg-dd-mint text-dd-black"
+    : "bg-dd-black text-dd-mint";
+
+  const handlePrev = () => {
+    setSlideIndex((prev) => getPrevSlideIndex(prev, slides.length));
   };
 
-  const nextSlide = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    e?.preventDefault();
-    setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+  const handleNext = () => {
+    setSlideIndex((prev) => getNextSlideIndex(prev, slides.length));
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -240,273 +121,631 @@ function ProjectCard({ project }: { project: ProjectItem }) {
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartX - touchEndX;
-    if (diff > 45) {
-      nextSlide();
-    } else if (diff < -45) {
-      prevSlide();
-    }
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (diff > 45) handleNext();
+    else if (diff < -45) handlePrev();
     setTouchStartX(null);
   };
 
-  const activeImage = slides[currentSlide];
+  const hasLive = isValidExternalUrl(project.liveUrl);
+  const hasGithub = isValidExternalUrl(project.githubUrl);
+  const displayHost = getDisplayHost(project.liveUrl ?? project.githubUrl);
+  const formattedNumber = String(displayIndex + 1).padStart(2, "0");
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.3 }}
-      className="group relative bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-500 flex flex-col justify-between"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      {...(isFiltered
+        ? { animate: { opacity: 1, y: 0 } }
+        : {
+            whileInView: { opacity: 1, y: 0 },
+            viewport: { once: true, amount: 0.08 },
+          })}
+      transition={{ duration: isFiltered ? 0.45 : 0.72, ease: STUDIO_EASE }}
+      className={`group relative overflow-hidden rounded-3xl border p-5 transition-all duration-500 hover:-translate-y-1 sm:p-7 lg:p-10 ${plateClasses}`}
     >
-      {/* Visual Image / Screenshot Slider */}
-      <div
-        className={`relative h-64 bg-gradient-to-br ${project.gradient} flex items-center justify-center overflow-hidden select-none`}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        {/* Mobile App Badge */}
-        {project.category === "Mobile Apps" && (
-          <div className="absolute top-3 left-3 z-20 px-3 py-1 bg-slate-900/80 backdrop-blur-md rounded-full text-xs font-medium text-white flex items-center gap-1.5 border border-white/10 shadow-sm">
-            <Smartphone className="w-3.5 h-3.5 text-orange-400" />
-            <span>Mobile App</span>
-          </div>
-        )}
-
-        {/* Multi-screen indicator badge */}
-        {hasMultiple && (
-          <div className="absolute top-3 right-3 z-20 px-2.5 py-0.5 bg-slate-900/85 backdrop-blur-md rounded-full text-[11px] font-semibold text-white border border-white/10 shadow-sm flex items-center gap-1">
-            <span>{currentSlide + 1}</span>
-            <span className="text-white/40">/</span>
-            <span>{slides.length}</span>
-          </div>
-        )}
-
-        {/* Active Screenshot / Image Display */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentSlide}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="w-full h-full relative overflow-hidden"
-          >
-            {activeImage.startsWith('/') ? (
-              <img
-                src={activeImage}
-                alt={`${project.title} screenshot ${currentSlide + 1}`}
-                className={`w-full h-full object-cover ${project.category === "Mobile Apps" ? "object-top" : "object-center"
-                  } transform transition-transform duration-500 group-hover:scale-110`}
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <span className="text-8xl transform transition-transform duration-500 group-hover:scale-110">
-                  {activeImage}
-                </span>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Carousel Arrow Controls */}
-        {hasMultiple && (
-          <>
-            <button
-              type="button"
-              onClick={prevSlide}
-              aria-label="Previous screenshot"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md border border-white/15"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={nextSlide}
-              aria-label="Next screenshot"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md border border-white/15"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-
-            {/* Pagination Bullet Indicators */}
-            <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/10 shadow-sm">
-              {slides.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setCurrentSlide(idx);
-                  }}
-                  aria-label={`Go to screenshot ${idx + 1}`}
-                  className={`rounded-full transition-all duration-200 ${currentSlide === idx
-                    ? "w-4 h-1.5 bg-orange-500"
-                    : "w-1.5 h-1.5 bg-white/50 hover:bg-white"
-                    }`}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* Action Overlay */}
+      {/* Subtle Emerald Corner Illumination on Dark / Emerald Plates */}
+      {!isLightPlate && (
         <div
-          className={`absolute inset-0 bg-slate-950/70 backdrop-blur-[1px] flex items-center justify-center gap-4 transition-opacity duration-300 pointer-events-none z-20 ${isHovered ? "opacity-100" : "opacity-0"
-            }`}
-        >
-          {project.liveUrl && project.liveUrl !== "#" && (
-            <motion.a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="pointer-events-auto w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg transition-transform"
-              title={project.liveUrl.includes("play.google.com") ? "View on Google Play" : "View Live Project"}
-            >
-              <ExternalLink className="w-5 h-5 text-slate-900" />
-            </motion.a>
-          )}
-          {project.githubUrl && (
-            <motion.a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="pointer-events-auto w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg transition-transform"
-              title="View GitHub Repository"
-            >
-              <Github className="w-5 h-5 text-slate-900" />
-            </motion.a>
-          )}
-        </div>
-      </div>
+          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-25 blur-[95px] transition-opacity duration-500 group-hover:opacity-55"
+          style={{
+            background: "radial-gradient(circle, rgba(84,230,176,0.45) 0%, transparent 72%)",
+          }}
+          aria-hidden="true"
+        />
+      )}
 
-      {/* Project Info */}
-      <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-orange-500 uppercase tracking-wider">
-              {project.category}
-            </span>
-            {/* Quick link button for mobile/touch users */}
-            {project.liveUrl && project.liveUrl !== "#" && (
+      <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-11">
+        {/* Large Art-Directed Product Viewport Frame (7 Cols) */}
+        <div
+          ref={frameRef}
+          className={`relative lg:col-span-7 ${isReversed ? "lg:order-2" : "lg:order-1"}`}
+        >
+          <div
+            onTouchStart={hasMultiple ? handleTouchStart : undefined}
+            onTouchEnd={hasMultiple ? handleTouchEnd : undefined}
+            className={`relative overflow-hidden rounded-2xl border shadow-[0_22px_55px_-28px_rgba(0,0,0,0.6)] ${
+              isLightPlate
+                ? "border-black/12 bg-[#0D1311]"
+                : "border-white/12 bg-dd-black"
+            }`}
+          >
+            {/* Studio Browser / App Chrome Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#0B100E] px-4 py-2.5">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-dd-mint/75" />
+              </div>
+
+              {displayHost && (
+                <div className="inline-flex max-w-[65%] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-0.5 font-mono text-[10px] tracking-wider text-dd-light/70">
+                  <Globe className="h-2.5 w-2.5 shrink-0 text-dd-mint" />
+                  <span className="truncate">{displayHost}</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-dd-mint">
+                {project.presentation === "mobile-showcase" ? (
+                  <>
+                    <Smartphone className="h-3 w-3" />
+                    <span className="hidden sm:inline">App</span>
+                  </>
+                ) : (
+                  <span className="h-1.5 w-1.5 rounded-full bg-dd-mint" />
+                )}
+              </div>
+            </div>
+
+            {/* Framed Image Viewport */}
+            <div
+              className={`relative w-full overflow-hidden ${
+                portraitMode ? "aspect-[4/5] sm:aspect-[16/10]" : "aspect-[16/10]"
+              }`}
+            >
+              {(portraitMode || project.presentation === "square") && (
+                <>
+                  <div
+                    className="dd-dot-matrix-subtle pointer-events-none absolute inset-0 opacity-75"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-45"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 50% 50%, rgba(84,230,176,0.22) 0%, transparent 65%)",
+                    }}
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+
+              <motion.div style={{ y: parallaxY }} className="relative h-full w-full">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentSlide}
+                    initial={{ opacity: 0, scale: 0.99 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.28, ease: STUDIO_EASE }}
+                    className={`relative flex h-full w-full items-center justify-center ${
+                      portraitMode
+                        ? "p-5 pb-14 sm:p-7 sm:pb-16"
+                        : project.presentation === "square"
+                          ? "p-5 sm:p-7"
+                          : ""
+                    }`}
+                  >
+                    {portraitMode ? (
+                      <div className="relative h-full aspect-[9/19.5] overflow-hidden rounded-[1.6rem] border-[3px] border-white/20 bg-dd-black shadow-[0_28px_65px_rgba(0,0,0,0.75)]">
+                        <Image
+                          src={currentSlide}
+                          alt={`${project.title} mobile interface — ${project.screenshotLabels?.[safeSlideIndex] ?? `screen ${safeSlideIndex + 1}`}`}
+                          fill
+                          sizes="(max-width: 1024px) 60vw, 240px"
+                          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+                    ) : project.presentation === "square" ? (
+                      <div className="relative h-full aspect-square overflow-hidden rounded-xl border border-white/15 shadow-2xl">
+                        <Image
+                          src={currentSlide}
+                          alt={`${project.title} interface preview`}
+                          fill
+                          sizes="(max-width: 1024px) 90vw, 45vw"
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        />
+                      </div>
+                    ) : (
+                      <Image
+                        src={currentSlide}
+                        alt={`${project.title} product screenshot`}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                      />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Multi-Screenshot Navigation Controls */}
+              {hasMultiple && (
+                <>
+                  <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      aria-label={`Previous ${project.title} screenshot`}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-dd-black/80 text-dd-light backdrop-blur-md transition-colors hover:border-dd-mint hover:text-dd-mint"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      aria-label={`Next ${project.title} screenshot`}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-dd-black/80 text-dd-light backdrop-blur-md transition-colors hover:border-dd-mint hover:text-dd-mint"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {/* Screen Selector Pills */}
+                  <div className="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-center gap-1.5">
+                    <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/15 bg-dd-black/85 p-1 backdrop-blur-md">
+                      {slides.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setSlideIndex(idx)}
+                          className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                            safeSlideIndex === idx
+                              ? "bg-dd-mint font-semibold text-dd-black"
+                              : "text-dd-light/70 hover:text-dd-light"
+                          }`}
+                        >
+                          {project.screenshotLabels?.[idx] ?? `0${idx + 1}`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Editorial Project Specification Column (5 Cols) */}
+        <div
+          className={`flex flex-col justify-between space-y-6 lg:col-span-5 ${
+            isReversed ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"
+          }`}
+        >
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em]">
+                <span className={accentText}>{formattedNumber}</span>
+                <span className="opacity-35">/</span>
+                <span className={mutedText}>{project.category}</span>
+              </div>
+              {project.role && (
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
+                    isLightPlate
+                      ? "border-black/10 text-dd-muted-light"
+                      : "border-white/12 text-dd-mint-soft/80"
+                  }`}
+                >
+                  {project.role}
+                </span>
+              )}
+            </div>
+
+            <h3 className="mt-5 text-2xl font-bold leading-[1.12] tracking-[-0.03em] sm:text-3xl lg:text-[2.25rem]">
+              {project.title}
+            </h3>
+
+            <p className={`mt-4 text-[15px] leading-[1.78] ${mutedText}`}>
+              {project.description}
+            </p>
+          </div>
+
+          {/* Technologies */}
+          <div className="flex flex-wrap gap-2">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className={`rounded-full border px-3 py-1 font-mono text-[11px] tracking-[0.03em] ${tagClasses}`}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* Action Links */}
+          <div
+            className={`flex flex-wrap items-center gap-3 border-t pt-6 ${
+              isLightPlate ? "border-black/10" : "border-white/10"
+            }`}
+          >
+            {hasLive && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-orange-500 transition-colors"
-                title="Open project"
+                className={`group/btn inline-flex items-center gap-3 rounded-full pl-6 pr-2 py-2 text-sm font-semibold transition-all duration-300 ${primaryCtaClasses}`}
               >
-                <span>Live</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>
+                  {project.liveUrl!.includes("/docs")
+                    ? "Explore API Docs"
+                    : project.liveUrl!.includes("play.google.com")
+                      ? "View on Google Play"
+                      : project.liveUrl!.includes("github.com")
+                        ? "View on GitHub"
+                        : "Visit Live Project"}
+                </span>
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${primaryBadgeClasses}`}
+                >
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+                </span>
+              </a>
+            )}
+
+            {hasGithub && !hasLive && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group/btn inline-flex items-center gap-3 rounded-full pl-6 pr-2 py-2 text-sm font-semibold transition-all duration-300 ${primaryCtaClasses}`}
+              >
+                <Github className="h-4 w-4" />
+                <span>View on GitHub</span>
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${primaryBadgeClasses}`}
+                >
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+                </span>
+              </a>
+            )}
+
+            {hasGithub && hasLive && project.githubUrl !== project.liveUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-medium transition-colors ${
+                  isLightPlate
+                    ? "border-black/15 text-dd-ink-dark hover:border-dd-emerald"
+                    : "border-white/15 text-dd-light hover:border-dd-mint"
+                }`}
+              >
+                <Github className="h-4 w-4" />
+                <span>Source Code</span>
               </a>
             )}
           </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-2 group-hover:text-orange-500 transition-colors">
-            {project.title}
-          </h3>
-          <p className="text-slate-600 dark:text-slate-400 text-sm mt-2 line-clamp-2">
-            {project.description}
-          </p>
-        </div>
-
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 pt-2">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-xs px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full font-medium"
-            >
-              {tag}
-            </span>
-          ))}
         </div>
       </div>
+    </motion.article>
+  );
+}
 
-      {/* Decorative corner */}
-      <div className="absolute top-0 right-0 w-20 h-20 bg-orange-500 opacity-10 rounded-bl-full transform translate-x-10 -translate-y-10 group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-500 pointer-events-none"></div>
-    </motion.div>
+function ArchiveProjectCard({ project }: { project: ProjectItem }) {
+  const [slideIndex, setSlideIndex] = useState(0);
+  const slides = getProjectSlides(project);
+  const safeIdx = slideIndex < slides.length ? slideIndex : 0;
+  const activeSrc = slides[safeIdx];
+  const hasMultiple = slides.length > 1;
+  const portraitMode = isPortraitSlide(project, activeSrc, safeIdx);
+  const primaryHref = isValidExternalUrl(project.liveUrl)
+    ? project.liveUrl
+    : isValidExternalUrl(project.githubUrl)
+      ? project.githubUrl
+      : undefined;
+  const displayHost = getDisplayHost(primaryHref);
+
+  return (
+    <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.09] bg-dd-light-elevated p-5 transition-all duration-500 hover:-translate-y-1.5 hover:border-dd-emerald/55 hover:shadow-[0_24px_55px_-30px_rgba(6,61,48,0.3)] sm:p-6">
+      {/* Subtle Mint Accent Edge on Hover */}
+      <span
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-dd-emerald via-dd-mint to-dd-emerald transition-transform duration-500 group-hover:scale-x-100"
+        aria-hidden="true"
+      />
+
+      <div>
+        {/* Framed Browser / Device Card Preview */}
+        <div className="overflow-hidden rounded-xl border border-black/12 bg-dd-black shadow-md">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#0B100E] px-3 py-2">
+            <div className="flex items-center gap-1" aria-hidden="true">
+              <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+              <span className="h-1.5 w-1.5 rounded-full bg-dd-mint/75" />
+            </div>
+            {displayHost && (
+              <span className="truncate font-mono text-[9px] tracking-wider text-dd-muted">
+                {displayHost}
+              </span>
+            )}
+          </div>
+
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-dd-black">
+            {portraitMode ? (
+              <div className="dd-dot-matrix-subtle flex h-full w-full items-center justify-center p-4">
+                <div className="relative h-full aspect-[9/19.5] overflow-hidden rounded-2xl border-2 border-white/15 shadow-xl">
+                  <Image
+                    src={activeSrc}
+                    alt={`${project.title} mobile screenshot`}
+                    fill
+                    sizes="(max-width: 768px) 60vw, 180px"
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
+            ) : (
+              <Image
+                src={activeSrc}
+                alt={`${project.title} preview`}
+                fill
+                sizes="(max-width: 768px) 100vw, 45vw"
+                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+              />
+            )}
+
+            {hasMultiple && (
+              <div className="absolute right-2.5 bottom-2.5 z-20 inline-flex items-center gap-1 rounded-full border border-white/15 bg-dd-black/85 p-1 backdrop-blur-md">
+                {slides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSlideIndex(idx)}
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                      safeIdx === idx
+                        ? "bg-dd-mint font-semibold text-dd-black"
+                        : "text-dd-light/70 hover:text-dd-light"
+                    }`}
+                  >
+                    {project.screenshotLabels?.[idx] ?? `0${idx + 1}`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-dd-emerald">
+            <span className="h-1.5 w-1.5 rounded-full bg-dd-emerald" aria-hidden="true" />
+            {project.category}
+          </span>
+          {primaryHref && (
+            <a
+              href={primaryHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/link inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-dd-ink-dark/75 transition-colors hover:text-dd-emerald"
+            >
+              <span>
+                {primaryHref.includes("play.google.com")
+                  ? "Play Store"
+                  : primaryHref.includes("github.com")
+                    ? "GitHub"
+                    : "Live"}
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+            </a>
+          )}
+        </div>
+
+        <h4 className="mt-2.5 text-xl font-bold tracking-[-0.025em] text-dd-ink-dark transition-colors group-hover:text-dd-emerald">
+          {project.title}
+        </h4>
+        <p className="mt-2.5 text-sm leading-[1.7] text-dd-muted-light">
+          {project.description}
+        </p>
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-1.5 border-t border-black/[0.08] pt-4">
+        {project.tags.map((tag) => (
+          <span
+            key={tag}
+            className="rounded-full border border-black/10 bg-dd-light px-2.5 py-0.5 font-mono text-[10px] text-dd-muted-light"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </article>
   );
 }
 
 export default function Projects() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState<string>("All");
 
-  const filteredProjects =
-    activeCategory === "All"
-      ? projects
-      : projects.filter((p) => p.category === activeCategory);
-
-  const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: 20 },
-    transition: { duration: 0.5 }
-  };
+  const {
+    primary: primaryProjects,
+    archive: archiveProjects,
+    isFiltered,
+  } = resolveVisibleProjects(FEATURED_PROJECTS, ARCHIVE_PROJECTS, activeCategory);
 
   return (
-    <section id="projects" className="py-20 bg-slate-50 dark:bg-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          variants={fadeInUp}
-          className="text-center mb-12"
-        >
-          <p className="text-orange-500 font-semibold mb-2">Portfolio</p>
-          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-            Featured Projects
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-            A collection of my recent projects that showcase my expertise in mobile and web development
-          </p>
-        </motion.div>
+    <div className="bg-dd-surface">
+      <section
+        id="projects"
+        data-nav-theme="light"
+        className="relative rounded-t-[2rem] bg-dd-light py-24 text-dd-ink-dark sm:rounded-t-[3rem] sm:py-32 lg:py-40"
+      >
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          {/* Editorial Section Header */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <FadeReveal>
+                <SectionEyebrow index="04" label="Selected Work" theme="light" />
+              </FadeReveal>
+              <h2 className="mt-6 text-[clamp(2.4rem,5.5vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-dd-ink-dark">
+                <LineReveal>Digital products</LineReveal>
+                <LineReveal delay={0.1}>
+                  built to{" "}
+                  <span className="font-serif font-normal italic tracking-[-0.015em] text-dd-emerald">
+                    endure.
+                  </span>
+                </LineReveal>
+              </h2>
+            </div>
 
-        {/* Category Filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="flex flex-wrap justify-center gap-3 mb-12"
-        >
-          {categories.map((category) => (
-            <motion.button
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className={`px-6 py-2.5 rounded-full font-medium transition-colors duration-300 ${activeCategory === category
-                ? "bg-orange-500 text-white shadow-lg shadow-orange-500/50"
-                : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-600"
-                }`}
+            <FadeReveal delay={0.15} className="lg:col-span-5 lg:pb-2">
+              <p className="max-w-md text-base leading-[1.7] text-dd-muted-light lg:ml-auto">
+                Production platforms, mobile ecosystems, high-concurrency government portals, and
+                AI-powered SaaS products delivered across real industries.
+              </p>
+            </FadeReveal>
+          </div>
+
+          {/* Clean Category Filter Strip */}
+          <FadeReveal delay={0.18} className="mt-12 border-y border-black/10 py-5">
+            <div
+              role="group"
+              aria-label="Filter projects by category"
+              className="flex flex-wrap items-center gap-2"
             >
-              {category}
-            </motion.button>
-          ))}
-        </motion.div>
+              {CATEGORIES.map((category) => {
+                const isSelected = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveCategory(category)}
+                    className={`relative rounded-full px-4 py-2 text-xs font-medium tracking-[0.02em] transition-colors sm:px-5 sm:text-[13px] ${
+                      isSelected
+                        ? "text-dd-light"
+                        : "text-dd-muted-light hover:text-dd-ink-dark"
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="active-project-filter"
+                        transition={{ duration: 0.35, ease: STUDIO_EASE }}
+                        className="absolute inset-0 rounded-full bg-dd-black"
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </FadeReveal>
 
-        {/* Projects Grid */}
-        <motion.div
-          layout
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-    </section>
+          {/* Prioritized Flagship / Filtered Case-Study Showcases */}
+          {primaryProjects.length > 0 && (
+            <div className="mt-12 space-y-8 sm:space-y-10 lg:mt-16">
+              {primaryProjects.map((project, idx) => (
+                <FeaturedProjectShowcase
+                  key={`${activeCategory}-${project.id}`}
+                  project={project}
+                  displayIndex={idx}
+                  isFiltered={isFiltered}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Signature High-Contrast Mint Proof Band */}
+          <FadeReveal className="mt-20 lg:mt-24">
+            <div className="relative overflow-hidden rounded-3xl bg-dd-mint p-8 text-dd-black sm:p-12 lg:p-14">
+              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <SectionEyebrow index="TRACK RECORD" label="Verified Delivery" theme="mint" />
+                  <h3 className="mt-5 text-[clamp(2rem,4.3vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-dd-black">
+                    {VERIFIED_STATS[0].value} projects.
+                    <br />
+                    {VERIFIED_STATS[1].value} years shipping.
+                  </h3>
+                  <p className="mt-4 max-w-lg text-base leading-[1.7] text-dd-black/75">
+                    Trusted by {VERIFIED_STATS[2].value} founders, agencies, and public-sector
+                    institutions to take complex digital products from technical blueprint to live
+                    production.
+                  </p>
+                  <div className="mt-8">
+                    <a
+                      href="#contact"
+                      className="group inline-flex items-center gap-3 rounded-full bg-dd-black pl-7 pr-2.5 py-2.5 text-sm font-semibold text-dd-light transition-colors hover:bg-dd-emerald-dark"
+                    >
+                      <span>Start Your Project</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-dd-mint text-dd-black transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+                      </span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Curated 2×2 Real Product Visual Montage */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-6">
+                  {PROOF_STRIP_IMAGES.map((tile, idx) => (
+                    <div
+                      key={tile.src}
+                      className={`relative aspect-[16/10] overflow-hidden rounded-xl border border-black/15 bg-dd-black shadow-lg ${
+                        idx % 2 === 1 ? "sm:translate-y-4" : ""
+                      }`}
+                    >
+                      <Image
+                        src={tile.src}
+                        alt={tile.alt}
+                        fill
+                        sizes="(max-width: 1024px) 45vw, 24vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </FadeReveal>
+
+          {/* Remaining 7 Existing Projects Archive — "More Engineering Work" (shown in All view) */}
+          {archiveProjects.length > 0 && (
+            <div className="mt-20 lg:mt-24">
+              <FadeReveal className="flex flex-col justify-between gap-4 border-b border-black/10 pb-6 sm:flex-row sm:items-end">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-dd-emerald">
+                    Selected Archive
+                  </p>
+                  <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-dd-ink-dark sm:text-3xl">
+                    More Engineering Work
+                  </h3>
+                </div>
+                <p className="max-w-md text-sm leading-relaxed text-dd-muted-light">
+                  Additional published mobile apps, open-source contributions, AI pipelines, and
+                  production backends.
+                </p>
+              </FadeReveal>
+
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {archiveProjects.map((project) => (
+                  <ArchiveProjectCard key={project.id} project={project} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Fallback if filter produces empty set */}
+          {primaryProjects.length === 0 && archiveProjects.length === 0 && (
+            <div className="mt-16 rounded-2xl border border-black/10 bg-dd-light-elevated p-12 text-center">
+              <p className="text-base text-dd-muted-light">
+                No projects match this category right now.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveCategory("All")}
+                className="mt-5 rounded-full bg-dd-black px-6 py-2.5 text-sm font-semibold text-dd-light"
+              >
+                Show All Projects
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
