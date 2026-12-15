@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Github,
   Globe,
   Smartphone,
@@ -28,6 +29,8 @@ import {
   getProjectCategories,
   getProjectSlides,
   getShowcaseSurface,
+  isPortraitMobileSlide,
+  isPreframedMobileSlide,
   isValidExternalUrl,
   resolveVisibleProjects,
   type ProjectItem,
@@ -39,21 +42,10 @@ const CATEGORIES = getProjectCategories(ALL_PROJECTS);
 
 const PROOF_STRIP_IMAGES = [
   { src: "/projects/oya_landing.png", alt: "Oya Riyders mobility platform preview" },
-  { src: "/projects/eventafrika.png", alt: "EventAfrika ticketing platform preview" },
-  { src: "/projects/nuri.png", alt: "Nuri food marketplace preview" },
   { src: "/projects/vendrush.png", alt: "VendRush delivery infrastructure preview" },
+  { src: "/projects/eventafrika-web.png", alt: "EventAfrika ticketing platform preview" },
+  { src: "/projects/autorentals-web.png", alt: "Auto Rentals website preview" },
 ] as const;
-
-function isPortraitSlide(project: ProjectItem, slideSrc: string, slideIndex: number): boolean {
-  if (project.presentation !== "mobile-showcase") return false;
-  if (
-    slideIndex === 0 &&
-    (slideSrc.endsWith("/nuri.png") || slideSrc.endsWith("/autorentals.png"))
-  ) {
-    return false;
-  }
-  return true;
-}
 
 function FeaturedProjectShowcase({
   project,
@@ -79,7 +71,8 @@ function FeaturedProjectShowcase({
   const safeSlideIndex = slideIndex < slides.length ? slideIndex : 0;
   const currentSlide = slides[safeSlideIndex];
   const hasMultiple = slides.length > 1;
-  const portraitMode = isPortraitSlide(project, currentSlide, safeSlideIndex);
+  const portraitMode = isPortraitMobileSlide(project, currentSlide, safeSlideIndex);
+  const preframedMode = isPreframedMobileSlide(project, currentSlide);
   const isReversed = displayIndex % 2 === 1;
   const surface = getShowcaseSurface(project, displayIndex, isFiltered);
   const isLightPlate = surface === "light";
@@ -128,8 +121,15 @@ function FeaturedProjectShowcase({
   };
 
   const hasLive = isValidExternalUrl(project.liveUrl);
+  const hasAppStore = isValidExternalUrl(project.appStoreUrl);
+  const hasPlayStore = isValidExternalUrl(project.playStoreUrl);
   const hasGithub = isValidExternalUrl(project.githubUrl);
-  const displayHost = getDisplayHost(project.liveUrl ?? project.githubUrl);
+  const displayHost =
+    getDisplayHost(
+      project.liveUrl ?? project.appStoreUrl ?? project.playStoreUrl ?? project.githubUrl
+    ) ??
+    project.statusBadge ??
+    null;
   const formattedNumber = String(displayIndex + 1).padStart(2, "0");
 
   return (
@@ -236,7 +236,17 @@ function FeaturedProjectShowcase({
                           : ""
                     }`}
                   >
-                    {portraitMode ? (
+                    {preframedMode ? (
+                      <div className="relative h-full w-full max-w-[270px]">
+                        <Image
+                          src={currentSlide}
+                          alt={`${project.title} mobile interface — ${project.screenshotLabels?.[safeSlideIndex] ?? `screen ${safeSlideIndex + 1}`}`}
+                          fill
+                          sizes="(max-width: 1024px) 60vw, 270px"
+                          className="object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.75)] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+                    ) : portraitMode ? (
                       <div className="relative h-full aspect-[9/19.5] overflow-hidden rounded-[1.6rem] border-[3px] border-white/20 bg-dd-black shadow-[0_28px_65px_rgba(0,0,0,0.75)]">
                         <Image
                           src={currentSlide}
@@ -363,7 +373,7 @@ function FeaturedProjectShowcase({
             ))}
           </div>
 
-          {/* Action Links */}
+          {/* Action Links (Website, App Store, Google Play, GitHub, Review Status) */}
           <div
             className={`flex flex-wrap items-center gap-3 border-t pt-6 ${
               isLightPlate ? "border-black/10" : "border-white/10"
@@ -379,10 +389,10 @@ function FeaturedProjectShowcase({
                 <span>
                   {project.liveUrl!.includes("/docs")
                     ? "Explore API Docs"
-                    : project.liveUrl!.includes("play.google.com")
-                      ? "View on Google Play"
-                      : project.liveUrl!.includes("github.com")
-                        ? "View on GitHub"
+                    : project.liveUrl!.includes("github.com")
+                      ? "View on GitHub"
+                      : hasAppStore || hasPlayStore || project.statusBadge
+                        ? "Visit Website"
                         : "Visit Live Project"}
                 </span>
                 <span
@@ -393,7 +403,77 @@ function FeaturedProjectShowcase({
               </a>
             )}
 
-            {hasGithub && !hasLive && (
+            {hasAppStore && (
+              <a
+                href={project.appStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  hasLive
+                    ? `group/btn inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors ${
+                        isLightPlate
+                          ? "border-black/15 text-dd-ink-dark hover:border-dd-emerald hover:text-dd-emerald"
+                          : "border-white/15 text-dd-light hover:border-dd-mint hover:text-dd-mint"
+                      }`
+                    : `group/btn inline-flex items-center gap-3 rounded-full pl-6 pr-2 py-2 text-sm font-semibold transition-all duration-300 ${primaryCtaClasses}`
+                }
+              >
+                <span>App Store</span>
+                {hasLive ? (
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                ) : (
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${primaryBadgeClasses}`}
+                  >
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+                  </span>
+                )}
+              </a>
+            )}
+
+            {hasPlayStore && (
+              <a
+                href={project.playStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  hasLive || hasAppStore
+                    ? `group/btn inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors ${
+                        isLightPlate
+                          ? "border-black/15 text-dd-ink-dark hover:border-dd-emerald hover:text-dd-emerald"
+                          : "border-white/15 text-dd-light hover:border-dd-mint hover:text-dd-mint"
+                      }`
+                    : `group/btn inline-flex items-center gap-3 rounded-full pl-6 pr-2 py-2 text-sm font-semibold transition-all duration-300 ${primaryCtaClasses}`
+                }
+              >
+                <span>Google Play</span>
+                {hasLive || hasAppStore ? (
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                ) : (
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${primaryBadgeClasses}`}
+                  >
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+                  </span>
+                )}
+              </a>
+            )}
+
+            {project.statusBadge && (
+              <span
+                role="status"
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
+                  isLightPlate
+                    ? "border-dd-emerald/30 bg-dd-emerald/10 text-dd-emerald-dark"
+                    : "border-dd-mint/30 bg-dd-mint/10 text-dd-mint-soft"
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span>{project.statusBadge}</span>
+              </span>
+            )}
+
+            {hasGithub && !hasLive && !hasAppStore && !hasPlayStore && (
               <a
                 href={project.githubUrl}
                 target="_blank"
@@ -438,13 +518,19 @@ function ArchiveProjectCard({ project }: { project: ProjectItem }) {
   const safeIdx = slideIndex < slides.length ? slideIndex : 0;
   const activeSrc = slides[safeIdx];
   const hasMultiple = slides.length > 1;
-  const portraitMode = isPortraitSlide(project, activeSrc, safeIdx);
+  const portraitMode = isPortraitMobileSlide(project, activeSrc, safeIdx);
+  const preframedMode = isPreframedMobileSlide(project, activeSrc);
+  const hasAppStore = isValidExternalUrl(project.appStoreUrl);
+  const hasPlayStore = isValidExternalUrl(project.playStoreUrl);
   const primaryHref = isValidExternalUrl(project.liveUrl)
     ? project.liveUrl
     : isValidExternalUrl(project.githubUrl)
       ? project.githubUrl
       : undefined;
-  const displayHost = getDisplayHost(primaryHref);
+  const displayHost =
+    getDisplayHost(primaryHref ?? project.appStoreUrl ?? project.playStoreUrl) ??
+    project.statusBadge ??
+    null;
 
   return (
     <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.09] bg-dd-light-elevated p-5 transition-all duration-500 hover:-translate-y-1.5 hover:border-dd-emerald/55 hover:shadow-[0_24px_55px_-30px_rgba(6,61,48,0.3)] sm:p-6">
@@ -457,7 +543,7 @@ function ArchiveProjectCard({ project }: { project: ProjectItem }) {
       <div>
         {/* Framed Browser / Device Card Preview */}
         <div className="overflow-hidden rounded-xl border border-black/12 bg-dd-black shadow-md">
-          <div className="flex items-center justify-between border-b border-white/10 bg-[#0B100E] px-3 py-2">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B100E] px-3 py-2">
             <div className="flex items-center gap-1" aria-hidden="true">
               <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
               <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
@@ -471,14 +557,34 @@ function ArchiveProjectCard({ project }: { project: ProjectItem }) {
           </div>
 
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-dd-black">
-            {portraitMode ? (
-              <div className="dd-dot-matrix-subtle flex h-full w-full items-center justify-center p-4">
+            {preframedMode ? (
+              <div className="dd-dot-matrix-subtle relative flex h-full w-full items-center justify-center p-2.5 pb-11">
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-40"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 50%, rgba(84,230,176,0.22) 0%, transparent 65%)",
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative h-full w-full max-w-[140px]">
+                  <Image
+                    src={activeSrc}
+                    alt={`${project.title} — ${project.screenshotLabels?.[safeIdx] ?? `screen ${safeIdx + 1}`}`}
+                    fill
+                    sizes="(max-width: 768px) 45vw, 150px"
+                    className="object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+              </div>
+            ) : portraitMode ? (
+              <div className="dd-dot-matrix-subtle flex h-full w-full items-center justify-center p-3 pb-11">
                 <div className="relative h-full aspect-[9/19.5] overflow-hidden rounded-2xl border-2 border-white/15 shadow-xl">
                   <Image
                     src={activeSrc}
                     alt={`${project.title} mobile screenshot`}
                     fill
-                    sizes="(max-width: 768px) 60vw, 180px"
+                    sizes="(max-width: 768px) 60vw, 160px"
                     className="object-cover object-top"
                   />
                 </div>
@@ -494,48 +600,108 @@ function ArchiveProjectCard({ project }: { project: ProjectItem }) {
             )}
 
             {hasMultiple && (
-              <div className="absolute right-2.5 bottom-2.5 z-20 inline-flex items-center gap-1 rounded-full border border-white/15 bg-dd-black/85 p-1 backdrop-blur-md">
-                {slides.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setSlideIndex(idx)}
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
-                      safeIdx === idx
-                        ? "bg-dd-mint font-semibold text-dd-black"
-                        : "text-dd-light/70 hover:text-dd-light"
-                    }`}
-                  >
-                    {project.screenshotLabels?.[idx] ?? `0${idx + 1}`}
-                  </button>
-                ))}
+              <div className="absolute inset-x-2 bottom-2 z-20 flex justify-center">
+                {slides.length > 3 ? (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-dd-black/85 px-1.5 py-1 backdrop-blur-md">
+                    <button
+                      type="button"
+                      onClick={() => setSlideIndex((prev) => getPrevSlideIndex(prev, slides.length))}
+                      aria-label={`Previous ${project.title} screen`}
+                      className="flex h-5 w-5 items-center justify-center rounded-full text-dd-light/80 transition-colors hover:bg-white/10 hover:text-dd-mint"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-dd-light">
+                      {project.screenshotLabels?.[safeIdx] ?? `Screen ${safeIdx + 1}`}
+                      <span className="ml-1.5 text-dd-mint">
+                        {safeIdx + 1}/{slides.length}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSlideIndex((prev) => getNextSlideIndex(prev, slides.length))}
+                      aria-label={`Next ${project.title} screen`}
+                      className="flex h-5 w-5 items-center justify-center rounded-full text-dd-light/80 transition-colors hover:bg-white/10 hover:text-dd-mint"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-dd-black/85 p-1 backdrop-blur-md">
+                    {slides.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSlideIndex(idx)}
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider transition-colors ${
+                          safeIdx === idx
+                            ? "bg-dd-mint font-semibold text-dd-black"
+                            : "text-dd-light/70 hover:text-dd-light"
+                        }`}
+                      >
+                        {project.screenshotLabels?.[idx] ?? `0${idx + 1}`}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-dd-emerald">
             <span className="h-1.5 w-1.5 rounded-full bg-dd-emerald" aria-hidden="true" />
             {project.category}
           </span>
-          {primaryHref && (
-            <a
-              href={primaryHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group/link inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-dd-ink-dark/75 transition-colors hover:text-dd-emerald"
-            >
-              <span>
-                {primaryHref.includes("play.google.com")
-                  ? "Play Store"
-                  : primaryHref.includes("github.com")
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {primaryHref && (
+              <a
+                href={primaryHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/link inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-dd-ink-dark/80 transition-colors hover:text-dd-emerald"
+              >
+                <span>
+                  {primaryHref.includes("github.com")
                     ? "GitHub"
-                    : "Live"}
+                    : hasAppStore || hasPlayStore
+                      ? "Web"
+                      : "Live"}
+                </span>
+                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+              </a>
+            )}
+            {hasAppStore && (
+              <a
+                href={project.appStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/link inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-dd-ink-dark/80 transition-colors hover:text-dd-emerald"
+              >
+                <span>iOS</span>
+                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+              </a>
+            )}
+            {hasPlayStore && (
+              <a
+                href={project.playStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/link inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-dd-ink-dark/80 transition-colors hover:text-dd-emerald"
+              >
+                <span>Android</span>
+                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+              </a>
+            )}
+            {project.statusBadge && !hasAppStore && !hasPlayStore && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-dd-emerald/30 bg-dd-emerald/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-dd-emerald-dark">
+                <Clock className="h-2.5 w-2.5" />
+                <span>In Review</span>
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-            </a>
-          )}
+            )}
+          </div>
         </div>
 
         <h4 className="mt-2.5 text-xl font-bold tracking-[-0.025em] text-dd-ink-dark transition-colors group-hover:text-dd-emerald">
