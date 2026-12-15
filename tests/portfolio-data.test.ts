@@ -23,21 +23,24 @@ import {
   getProjectCategories,
   getProjectSlides,
   getShowcaseSurface,
+  isPortraitMobileSlide,
+  isPreframedMobileSlide,
   isValidExternalUrl,
   resolveVisibleProjects,
 } from "../src/lib/portfolio-data.ts";
 
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 
-test("FEATURED_PROJECTS preserves the 10 prioritized projects with Oya Riyders first and EventAfrika second", () => {
-  assert.equal(FEATURED_PROJECTS.length, 10);
+test("FEATURED_PROJECTS preserves the 11 prioritized projects in exact user-specified order", () => {
+  assert.equal(FEATURED_PROJECTS.length, 11);
   assert.deepEqual(
     FEATURED_PROJECTS.map((project) => project.slug),
     [
       "oya-riyders",
-      "eventafrika",
-      "nuri",
       "vendrush",
+      "eventafrika",
+      "auto-rentals",
+      "nuri",
       "gonar-lafiya",
       "camplearn",
       "bauchi-bece-portal",
@@ -57,8 +60,8 @@ test("FEATURED_PROJECTS preserves the 10 prioritized projects with Oya Riyders f
   }
 });
 
-test("ALL_PROJECTS preserves all 17 real projects with unique IDs and slugs", () => {
-  assert.equal(ARCHIVE_PROJECTS.length, 7);
+test("ALL_PROJECTS preserves all 17 unified real projects with unique IDs and slugs", () => {
+  assert.equal(ARCHIVE_PROJECTS.length, 6);
   assert.equal(ALL_PROJECTS.length, 17);
 
   const ids = new Set(ALL_PROJECTS.map((project) => project.id));
@@ -95,6 +98,18 @@ test("all external URLs across projects, contact, and social links are valid HTT
         `Invalid liveUrl for ${project.title}: ${project.liveUrl}`
       );
     }
+    if (project.appStoreUrl !== undefined) {
+      assert.ok(
+        isValidExternalUrl(project.appStoreUrl),
+        `Invalid appStoreUrl for ${project.title}: ${project.appStoreUrl}`
+      );
+    }
+    if (project.playStoreUrl !== undefined) {
+      assert.ok(
+        isValidExternalUrl(project.playStoreUrl),
+        `Invalid playStoreUrl for ${project.title}: ${project.playStoreUrl}`
+      );
+    }
     if (project.githubUrl !== undefined) {
       assert.ok(
         isValidExternalUrl(project.githubUrl),
@@ -102,8 +117,12 @@ test("all external URLs across projects, contact, and social links are valid HTT
       );
     }
     assert.ok(
-      isValidExternalUrl(project.liveUrl) || isValidExternalUrl(project.githubUrl),
-      `Project ${project.title} must expose at least one valid external link`
+      isValidExternalUrl(project.liveUrl) ||
+      isValidExternalUrl(project.appStoreUrl) ||
+      isValidExternalUrl(project.playStoreUrl) ||
+      isValidExternalUrl(project.githubUrl) ||
+      Boolean(project.statusBadge && project.statusBadge.trim().length > 0),
+      `Project ${project.title} must expose at least one valid external link or statusBadge`
     );
   }
 
@@ -135,11 +154,11 @@ test("verified statistics preserve existing portfolio figures without invented m
   );
 });
 
-test("HERO_WORK_PREVIEW exposes the 4 real above-the-fold projects starting with Oya Riyders and EventAfrika", () => {
+test("HERO_WORK_PREVIEW exposes the 4 real above-the-fold projects in Oya -> VendRush -> EventAfrika -> Auto Rentals order", () => {
   assert.equal(HERO_WORK_PREVIEW.length, 4);
   assert.deepEqual(
     HERO_WORK_PREVIEW.map((project) => project.slug),
-    ["oya-riyders", "eventafrika", "nuri", "vendrush"]
+    ["oya-riyders", "vendrush", "eventafrika", "auto-rentals"]
   );
   for (const project of HERO_WORK_PREVIEW) {
     assert.ok(isValidExternalUrl(project.liveUrl));
@@ -210,8 +229,47 @@ test("filterProjectsByCategory handles All, exact categories, whitespace, and un
   assert.equal(filterProjectsByCategory(ALL_PROJECTS, "").length, ALL_PROJECTS.length);
 
   const mobile = filterProjectsByCategory(ALL_PROJECTS, "Mobile Apps");
-  assert.equal(mobile.length, 2);
-  assert.ok(mobile.every((project) => project.category === "Mobile Apps"));
+  assert.equal(mobile.length, 3);
+  assert.deepEqual(
+    mobile.map((project) => project.slug),
+    ["eventafrika", "auto-rentals", "nuri"]
+  );
+
+  // Nuri: Website + Google Play + Overview -> Mobile screens
+  const nuri = mobile.find((project) => project.slug === "nuri")!;
+  assert.equal(nuri.liveUrl, "https://thenuriapp.com/");
+  assert.equal(
+    nuri.playStoreUrl,
+    "https://play.google.com/store/apps/details?id=com.nuri.app&hl=en"
+  );
+  assert.equal(isPortraitMobileSlide(nuri, "/projects/nuri.png", 0), false);
+  assert.equal(isPortraitMobileSlide(nuri, "/projects/nuri_home.png", 1), true);
+
+  // EventAfrika: Unified Web + Mobile showcase (Overview -> 6 mobile screens + Review badge)
+  const eventAfrika = mobile.find((project) => project.slug === "eventafrika")!;
+  assert.equal(eventAfrika.liveUrl, "https://eventafrika.com/");
+  assert.equal(eventAfrika.statusBadge, "App Under Google Play Review");
+  assert.equal(eventAfrika.screenshots?.length, 7);
+  assert.equal(isPortraitMobileSlide(eventAfrika, "/projects/eventafrika-web.png", 0), false);
+  assert.equal(isPortraitMobileSlide(eventAfrika, "/projects/eventafrika-app-home.png", 1), true);
+  assert.equal(isPreframedMobileSlide(eventAfrika, "/projects/eventafrika-app-home.png"), true);
+  assert.equal(isPreframedMobileSlide(eventAfrika, "/projects/eventafrika-app-signin.png"), false);
+
+  // Auto Rentals: Website + App Store + Google Play + Overview -> 5 mobile screens
+  const autoRentals = mobile.find((project) => project.slug === "auto-rentals")!;
+  assert.equal(autoRentals.liveUrl, "https://autorentalsng.com/");
+  assert.equal(
+    autoRentals.appStoreUrl,
+    "https://apps.apple.com/ng/app/autorentals-rent-cars-ride/id6833532289"
+  );
+  assert.equal(
+    autoRentals.playStoreUrl,
+    "https://play.google.com/store/apps/details?id=com.autorentals.app&pcampaignid=web_share"
+  );
+  assert.equal(autoRentals.screenshots?.length, 6);
+  assert.equal(isPortraitMobileSlide(autoRentals, "/projects/autorentals-web.png", 0), false);
+  assert.equal(isPortraitMobileSlide(autoRentals, "/projects/autorentals-app-home.png", 1), true);
+  assert.equal(isPreframedMobileSlide(autoRentals, "/projects/autorentals-app-booking.png"), true);
 
   const unknown = filterProjectsByCategory(ALL_PROJECTS, "Nonexistent Category");
   assert.deepEqual(unknown, []);
@@ -259,7 +317,12 @@ test("getProjectSlides returns screenshots when available and falls back to prim
 
   const eventAfrika = FEATURED_PROJECTS.find((project) => project.slug === "eventafrika");
   assert.ok(eventAfrika);
-  assert.deepEqual(getProjectSlides(eventAfrika), ["/projects/eventafrika.png"]);
+  assert.equal(getProjectSlides(eventAfrika).length, 7);
+  assert.equal(getProjectSlides(eventAfrika)[0], "/projects/eventafrika-web.png");
+
+  const oya = FEATURED_PROJECTS.find((project) => project.slug === "oya-riyders");
+  assert.ok(oya);
+  assert.deepEqual(getProjectSlides(oya), ["/projects/oya_landing.png"]);
 
   assert.deepEqual(
     getProjectSlides({ image: "/projects/vendrush.png", screenshots: [] }),
@@ -277,6 +340,10 @@ test("getDisplayHost formats clean hosts and rejects invalid URLs", () => {
   assert.equal(
     getDisplayHost("https://play.google.com/store/apps/details?id=com.autorentals.app"),
     "play.google.com"
+  );
+  assert.equal(
+    getDisplayHost("https://apps.apple.com/ng/app/autorentals-rent-cars-ride/id6833532289"),
+    "apps.apple.com"
   );
   assert.equal(getDisplayHost(undefined), null);
   assert.equal(getDisplayHost(""), null);

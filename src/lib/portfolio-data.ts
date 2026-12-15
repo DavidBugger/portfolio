@@ -38,14 +38,22 @@ export interface ProjectItem {
   shortTitle?: string;
   heroTagline?: string;
   category: string;
+  /** Extra filter categories for unified multi-platform (Web + Mobile) products. */
+  additionalCategories?: string[];
   role?: string;
   tags: string[];
   description: string;
   image: string;
   screenshots?: string[];
   screenshotLabels?: string[];
+  /** Screenshots that already include a transparent hardware device frame (skip outer CSS bezel). */
+  preframedScreenshots?: string[];
   liveUrl?: string;
+  appStoreUrl?: string;
+  playStoreUrl?: string;
   githubUrl?: string;
+  /** Explicit release status placeholder when a store listing is pending review. */
+  statusBadge?: string;
   featured: boolean;
   presentation: ProjectPresentation;
   surface: ProjectSurface;
@@ -273,46 +281,6 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
     surface: "dark",
   },
   {
-    id: 18,
-    slug: "eventafrika",
-    title: "EventAfrika",
-    heroTagline: "Event discovery & live ticketing platform",
-    category: "Web Apps",
-    role: "Full-Stack Engineer",
-    tags: ["Next.js", "Ticketing", "Events", "Payment Integration"],
-    description:
-      "A comprehensive event discovery and ticketing platform for Nigeria. Allows users to discover, book, and host iconic events including concerts, tech summits, and cultural festivals with a secure checkout experience.",
-    image: "/projects/eventafrika.png",
-    liveUrl: "https://www.eventafrika.com/",
-    featured: true,
-    presentation: "landscape",
-    surface: "light",
-  },
-  {
-    id: 19,
-    slug: "nuri",
-    title: "Nuri",
-    heroTagline: "Community surplus food marketplace app",
-    category: "Mobile Apps",
-    role: "Mobile & Product Engineer",
-    tags: ["Flutter", "Mobile App", "Sustainability", "Food Tech", "E-commerce"],
-    description:
-      "A community food marketplace mobile app that empowers restaurants, bakeries, and food businesses to share surplus meals at discounted prices—reducing waste and recovering value.",
-    image: "/projects/nuri.png",
-    screenshots: [
-      "/projects/nuri.png",
-      "/projects/nuri_home.png",
-      "/projects/nuri_search.png",
-      "/projects/nuri_orders.png",
-      "/projects/nuri_wallet.png",
-    ],
-    screenshotLabels: ["Overview", "Home Feed", "Discovery", "Orders", "Wallet"],
-    liveUrl: "https://thenuriapp.com/",
-    featured: true,
-    presentation: "mobile-showcase",
-    surface: "emerald",
-  },
-  {
     id: 9,
     slug: "vendrush",
     title: "VendRush Delivery Platform",
@@ -327,7 +295,113 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
     liveUrl: "https://vendrush.com",
     featured: true,
     presentation: "landscape",
+    surface: "light",
+  },
+  {
+    id: 18,
+    slug: "eventafrika",
+    title: "EventAfrika",
+    heroTagline: "Event discovery, live polls & QR ticketing (Web + Mobile)",
+    category: "Web Apps",
+    additionalCategories: ["Mobile Apps"],
+    role: "Full-Stack & Mobile Engineer",
+    tags: ["Next.js", "Flutter", "Ticketing", "QR Passes", "Live Polls", "Payments"],
+    description:
+      "A comprehensive event discovery, live polling, and ticketing ecosystem across web and mobile for Nigeria—enabling users to discover concerts, tech summits, and cultural festivals with secure checkout and verified QR boarding passes.",
+    image: "/projects/eventafrika-web.png",
+    screenshots: [
+      "/projects/eventafrika-web.png",
+      "/projects/eventafrika-app-home.png",
+      "/projects/eventafrika-app-pass.png",
+      "/projects/eventafrika-app-festival.png",
+      "/projects/eventafrika-app-live.png",
+      "/projects/eventafrika-app-heritage.png",
+      "/projects/eventafrika-app-signin.png",
+    ],
+    screenshotLabels: [
+      "Overview",
+      "Home",
+      "QR Pass",
+      "Festival",
+      "Live Polls",
+      "Heritage",
+      "Sign In",
+    ],
+    preframedScreenshots: [
+      "/projects/eventafrika-app-home.png",
+      "/projects/eventafrika-app-pass.png",
+      "/projects/eventafrika-app-festival.png",
+      "/projects/eventafrika-app-live.png",
+      "/projects/eventafrika-app-heritage.png",
+    ],
+    liveUrl: "https://eventafrika.com/",
+    statusBadge: "App Under Google Play Review",
+    featured: true,
+    presentation: "mobile-showcase",
+    surface: "emerald",
+  },
+  {
+    id: 20,
+    slug: "auto-rentals",
+    title: "Auto Rentals",
+    shortTitle: "Auto Rentals",
+    heroTagline: "Car rental & ride-booking across Web, iOS & Android",
+    category: "Mobile Apps",
+    additionalCategories: ["Web Apps"],
+    role: "Mobile & Full-Stack Engineer",
+    tags: ["Flutter", "iOS", "Android", "App Store", "Google Play", "Car Rental"],
+    description:
+      "Published on-demand vehicle rental and e-hailing ecosystem across web, Apple App Store, and Google Play—featuring car discovery, hourly & daily booking calculators, live ride search, and biometric sign-in.",
+    image: "/projects/autorentals-web.png",
+    screenshots: [
+      "/projects/autorentals-web.png",
+      "/projects/autorentals-app-home.png",
+      "/projects/autorentals-app-booking.png",
+      "/projects/autorentals-app-ride.png",
+      "/projects/autorentals-app-services.png",
+      "/projects/autorentals-app-signin.png",
+    ],
+    screenshotLabels: ["Overview", "Browse", "Booking", "Find Ride", "Services", "Sign In"],
+    preframedScreenshots: [
+      "/projects/autorentals-app-home.png",
+      "/projects/autorentals-app-booking.png",
+      "/projects/autorentals-app-ride.png",
+      "/projects/autorentals-app-services.png",
+      "/projects/autorentals-app-signin.png",
+    ],
+    liveUrl: "https://autorentalsng.com/",
+    appStoreUrl: "https://apps.apple.com/ng/app/autorentals-rent-cars-ride/id6833532289",
+    playStoreUrl:
+      "https://play.google.com/store/apps/details?id=com.autorentals.app&pcampaignid=web_share",
+    featured: true,
+    presentation: "mobile-showcase",
     surface: "dark",
+  },
+  {
+    id: 19,
+    slug: "nuri",
+    title: "Nuri",
+    heroTagline: "Community surplus food marketplace app",
+    category: "Mobile Apps",
+    additionalCategories: ["Web Apps"],
+    role: "Mobile & Product Engineer",
+    tags: ["Flutter", "Android", "Google Play", "Sustainability", "Food Tech", "E-commerce"],
+    description:
+      "A community food marketplace mobile app and web platform that empowers restaurants, bakeries, and food businesses to share surplus meals at discounted prices—reducing waste and recovering value.",
+    image: "/projects/nuri.png",
+    screenshots: [
+      "/projects/nuri.png",
+      "/projects/nuri_home.png",
+      "/projects/nuri_search.png",
+      "/projects/nuri_orders.png",
+      "/projects/nuri_wallet.png",
+    ],
+    screenshotLabels: ["Overview", "Home Feed", "Discovery", "Orders", "Wallet"],
+    liveUrl: "https://thenuriapp.com/",
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.nuri.app&hl=en",
+    featured: true,
+    presentation: "mobile-showcase",
+    surface: "light",
   },
   {
     id: 11,
@@ -344,7 +418,7 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
     liveUrl: "https://gonar-lafiya-api.onrender.com/docs",
     featured: true,
     presentation: "landscape",
-    surface: "light",
+    surface: "emerald",
   },
   {
     id: 12,
@@ -374,7 +448,7 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
     liveUrl: "https://moebauchi.bu.gov.ng/bece_result/",
     featured: true,
     presentation: "landscape",
-    surface: "emerald",
+    surface: "light",
   },
   {
     id: 1,
@@ -385,11 +459,11 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
     tags: ["Django", "Paystack", "Next.js", "PostgreSQL"],
     description:
       "An integrated digital operations platform for Zambis Petroleum, streamlining oilfield logistics, real-time equipment utilization tracking, rentals, and multi-location field inventory.",
-    image: "/projects/zambis.png",
+    image: "/projects/zambis-web.png",
     liveUrl: "https://zambispetroleum.com",
     featured: true,
     presentation: "landscape",
-    surface: "light",
+    surface: "emerald",
   },
   {
     id: 8,
@@ -419,7 +493,7 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
     liveUrl: "https://chatbot-pro-phi.vercel.app/",
     featured: true,
     presentation: "square",
-    surface: "emerald",
+    surface: "light",
   },
 ] as const;
 
@@ -427,24 +501,6 @@ export const FEATURED_PROJECTS: readonly ProjectItem[] = [
  * Additional real engineering projects preserved from the existing portfolio.
  */
 export const ARCHIVE_PROJECTS: readonly ProjectItem[] = [
-  {
-    id: 20,
-    slug: "auto-rentals",
-    title: "Auto Rentals",
-    category: "Mobile Apps",
-    role: "Mobile Engineer",
-    tags: ["Flutter", "Android", "Google Play", "Car Rental", "E-Hailing"],
-    description:
-      "Published on-demand vehicle rental and booking mobile app on Google Play with car discovery, transparent daily rates, booking receipts, and real-time reservation workflows.",
-    image: "/projects/autorentals.png",
-    screenshots: ["/projects/autorentals.png", "/projects/autorentals.jpg"],
-    screenshotLabels: ["Showcase", "Mobile App"],
-    liveUrl:
-      "https://play.google.com/store/apps/details?id=com.autorentals.app&pcampaignid=web_share",
-    featured: false,
-    presentation: "mobile-showcase",
-    surface: "dark",
-  },
   {
     id: 14,
     slug: "dvcehf",
@@ -539,9 +595,9 @@ export const ALL_PROJECTS: readonly ProjectItem[] = [
 
 export const HERO_WORK_PREVIEW_SLUGS = [
   "oya-riyders",
-  "eventafrika",
-  "nuri",
   "vendrush",
+  "eventafrika",
+  "auto-rentals",
 ] as const;
 
 export const HERO_WORK_PREVIEW: readonly ProjectItem[] = HERO_WORK_PREVIEW_SLUGS.map((slug) => {
@@ -661,9 +717,12 @@ export function getProjectCategories(items: readonly ProjectItem[]): string[] {
   const seen = new Set<string>();
   const ordered: string[] = ["All"];
   for (const item of items) {
-    if (!seen.has(item.category)) {
-      seen.add(item.category);
-      ordered.push(item.category);
+    const categories = [item.category, ...(item.additionalCategories ?? [])];
+    for (const category of categories) {
+      if (!seen.has(category)) {
+        seen.add(category);
+        ordered.push(category);
+      }
     }
   }
   return ordered;
@@ -671,6 +730,7 @@ export function getProjectCategories(items: readonly ProjectItem[]): string[] {
 
 /**
  * Filter projects by category name; "All" (case-insensitive) returns all projects.
+ * Supports multi-platform products declaring additionalCategories (e.g. Web + Mobile).
  */
 export function filterProjectsByCategory(
   items: readonly ProjectItem[],
@@ -680,7 +740,11 @@ export function filterProjectsByCategory(
   if (!normalized || normalized.toLowerCase() === "all") {
     return [...items];
   }
-  return items.filter((item) => item.category === normalized);
+  return items.filter(
+    (item) =>
+      item.category === normalized ||
+      Boolean(item.additionalCategories?.includes(normalized))
+  );
 }
 
 /**
@@ -778,8 +842,41 @@ export function getDisplayHost(url: string | undefined): string | null {
     if (host === "play.google.com") {
       return "play.google.com";
     }
+    if (host === "apps.apple.com") {
+      return "apps.apple.com";
+    }
     return host;
   } catch {
     return null;
   }
+}
+
+/**
+ * Determine whether a project screenshot already contains a transparent device frame.
+ */
+export function isPreframedMobileSlide(
+  project: Pick<ProjectItem, "preframedScreenshots">,
+  slideSrc: string
+): boolean {
+  return Boolean(project.preframedScreenshots?.includes(slideSrc));
+}
+
+/**
+ * Determine whether a slide in a mobile-showcase project should render as a portrait phone screen
+ * (Slide 0 is the landscape website/overview cover unless explicitly preframed as a phone).
+ */
+export function isPortraitMobileSlide(
+  project: Pick<ProjectItem, "presentation" | "image" | "preframedScreenshots">,
+  slideSrc: string,
+  slideIndex: number
+): boolean {
+  if (project.presentation !== "mobile-showcase") return false;
+  if (
+    slideIndex === 0 &&
+    slideSrc === project.image &&
+    !isPreframedMobileSlide(project, slideSrc)
+  ) {
+    return false;
+  }
+  return true;
 }

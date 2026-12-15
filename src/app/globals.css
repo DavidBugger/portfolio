@@ -44,7 +44,6 @@ html {
   background-color: var(--dd-black);
   color: var(--dd-light);
   overflow-x: clip;
-  scroll-padding-top: 5rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -83,10 +82,13 @@ body {
 }
 
 @keyframes dd-aura-drift {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(-50%, 0, 0) scale(1);
     opacity: 0.72;
   }
+
   50% {
     transform: translate3d(-50%, -14px, 0) scale(1.06);
     opacity: 0.9;
